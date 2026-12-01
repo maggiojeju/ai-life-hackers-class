@@ -51,7 +51,7 @@ export const ACT = {
       { id: "v1", kind: "radio", q: "제주 관광객 수의 10년 변화", opts: VIZ_OPTS, answer: 1 },
       { id: "v2", kind: "radio", q: "이번 달 급식 메뉴 종류별 비율", opts: VIZ_OPTS, answer: 2 },
       { id: "v3", kind: "radio", q: "공부 시간과 수면 시간의 관계", opts: VIZ_OPTS, answer: 3 },
-      { id: "v4", kind: "radio", q: "읍면동별 버스 정류장 수", opts: VIZ_OPTS, answer: 4 }
+      { id: "v4", kind: "radio", q: "읍면동별 버스 정류장 수", opts: VIZ_OPTS, answer: [0, 4] }
     ]
   },
   "p2-news": { type: "vote", title: "이 기사, 믿나요?", q: "편의점이 늘어서 아기가 줄었다는 기사", opts: ["믿는다", "안 믿는다", "잘 모르겠다"] },

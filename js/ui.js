@@ -77,6 +77,7 @@ export function ringAssign(nos, k, seed) {
 
 export const isCorrect = (item, v) => {
   if (item.answer == null || v == null) return null;
+  if (Array.isArray(item.answer) && item.kind === "radio") return item.answer.includes(Number(v));
   if (Array.isArray(item.answer)) {
     const a = [...item.answer].sort().join(","), b = Array.isArray(v) ? [...v].sort().join(",") : "";
     return a === b;
