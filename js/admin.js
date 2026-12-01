@@ -6,7 +6,7 @@ import { drawResults } from "./results.js";
 import { el, $, toast, safeUrl, looseMatch, isCorrect, ringAssign, seededShuffle, nameOnlyKey } from "./ui.js";
 
 // 자동 채점 기본 키워드 (쉼표로 여러 개). 관리 화면에서 바꾸면 비밀 문서에 저장됩니다.
-const DEFAULT_KEYS = { "p1-lensquiz": { l1: "갈릴리, galilee", l2: "가드너, gardner", l3: "" }, "p1-contest": { q4: "", q5: "", q6: "", q7: "" } };
+const DEFAULT_KEYS = { "p1-lensquiz": { l1: "갈릴리, 갈릴래아, galilee", l2: "가드너, gardner", l3: "속초, sokcho" }, "p1-contest": { q4: "", q5: "", q6: "", q7: "" } };
 const keysRef = () => secretRef("_keys", "all");
 
 const S = { deck: null, sess: { current: 0 }, sel: 0, tab: "resp", docs: [], secrets: {}, assign: null, keys: {}, unsub: [], names: loadNames(), nos: [] };
