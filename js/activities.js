@@ -132,8 +132,16 @@ R.extsurvey = (body, ctx, def) => {
     if (!name.value.trim()) return toast("이름을 적어 주세요");
     find.disabled = true;
     try {
-      const s = await getDoc(doc(db, "survcodes", await nameOnlyKey(name.value)));
-      const codes = s.exists() ? s.data().codes || [] : [];
+      // 명단 이름은 가운데 글자가 *로 가려져 있을 수 있어요 (예: 김*지). 가능한 모양을 모두 찾아봅니다.
+      const full = name.value.normalize("NFC").replace(/\s/g, "");
+      const ch = [...full];
+      const cands = new Set([full]);
+      if (ch.length >= 3) {
+        for (let i = 1; i < ch.length - 1; i++) cands.add(ch.map((c, j) => (j === i ? "*" : c)).join(""));
+        cands.add(ch.map((c, j) => (j > 0 && j < ch.length - 1 ? "*" : c)).join(""));
+      } else if (ch.length === 2) cands.add(ch[0] + "*");
+      const snaps = await Promise.all([...cands].map(async (c) => getDoc(doc(db, "survcodes", await nameOnlyKey(c)))));
+      const codes = [...new Set(snaps.flatMap((s) => (s.exists() ? s.data().codes || [] : [])))];
       if (!codes.length) { out.appendChild(el("p", { class: "bad" }, "코드를 찾지 못했어요. 이름을 다시 확인하거나 선생님께 알려 주세요.")); return; }
       if (codes.length > 1) out.appendChild(el("p", { class: "muted" }, "같은 이름이 여러 명이에요. 선생님께 내 코드를 확인하세요."));
       codes.forEach((c) => out.appendChild(el("div", { class: "foot" }, el("span", { class: "code" }, c), el("button", { class: "btn", onclick: () => copyText(c) }, "복사"))));
