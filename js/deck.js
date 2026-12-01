@@ -32,7 +32,7 @@ export const ACT = {
       { id: "l3", q: "3. 오른쪽 엑스포타워가 있는 도시는?" }
     ]
   },
-  "p1-paper": { type: "links", title: "논문 검색", links: [["구글 학술검색", "https://scholar.google.co.kr"], ["RISS", "https://www.riss.kr"], ["KCI", "https://www.kci.go.kr"]] },
+  "p1-paper": { type: "links", title: "논문 검색", links: [["구글 학술검색", "https://scholar.google.co.kr"], ["RISS", "https://www.riss.kr"], ["KCI", "https://www.kci.go.kr"], ["DBpia", "https://www.dbpia.co.kr"]] },
   "p1-contest": {
     type: "search", title: "검색왕 대회", speed: true, items: [
       { id: "q4", q: "4. 고급 검색(사이트): 제주도청 누리집의 일회용컵 보증금제 공식 글", ph: "글 제목" },
