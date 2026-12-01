@@ -202,6 +202,18 @@ R.search = (body, ctx, def) => {
     body.appendChild(el("div", { class: "lens" }, ...def.images.map((src) => el("img", { src, alt: "렌즈 검색용 이미지" }))));
     body.appendChild(el("p", { class: "muted" }, def.hint));
   }
+  const stats = {};
+  // 정답 공개 뒤에는 채점 결과가 바뀔 때마다 바로 보여 줍니다
+  let lastM = {};
+  const paintMarks = () => {
+    if (!ctx.revealed()) return;
+    const m = lastM;
+    for (const [k, st] of Object.entries(stats)) {
+      if (!(k in m)) continue;
+      st.className = m[k] ? "good" : "bad"; st.textContent = m[k] ? "정답 ✓" : "오답";
+    }
+  };
+  const unsub = onSnapshot(respRef(ctx.id, ctx.no), (snap) => { lastM = (snap.exists() && snap.data().marks) || {}; paintMarks(); }, () => {});
   loadMine(ctx).then((mine) => {
     const data = (mine && mine.data) || {};
     const marks = (mine && mine.marks) || {};
@@ -210,8 +222,8 @@ R.search = (body, ctx, def) => {
       const a = el("input", { type: "text", maxlength: 160, placeholder: it.ph || "정답", disabled: !ctx.open() });
       const l = el("input", { type: "url", maxlength: 500, placeholder: "찾은 출처 링크 (https://...)", disabled: !ctx.open() });
       a.value = d.a || ""; l.value = d.link || "";
-      const shown = ctx.revealed() && it.id in marks;
-      const st = shown ? el("span", { class: marks[it.id] ? "good" : "bad" }, marks[it.id] ? "정답 ✓" : "오답") : el("span", { class: "muted" }, d.a ? "제출됨 ✓" : "");
+      const st = el("span", { class: "muted" }, d.a ? "제출됨 ✓" : "");
+      stats[it.id] = st;
       const b = el("button", { class: "btn primary", disabled: !ctx.open() }, d.a ? "다시 제출" : "제출");
       b.onclick = async () => {
         if (!a.value.trim()) return toast("답을 적어 주세요");
@@ -219,13 +231,15 @@ R.search = (body, ctx, def) => {
         b.disabled = true;
         try {
           await setDoc(respRef(ctx.id, ctx.no), { no: String(ctx.no), at: serverTimestamp(), data: { [it.id]: { a: a.value.trim(), link: safeUrl(l.value), at: serverTimestamp() } } }, { merge: true });
-          st.textContent = "제출됨 ✓"; b.textContent = "다시 제출"; toast("제출 완료!");
+          st.className = "muted"; st.textContent = ctx.revealed() ? "채점 중…" : "제출됨 ✓"; b.textContent = "다시 제출"; toast("제출 완료!");
         } catch (e) { toast(errMsg(e)); } finally { b.disabled = !ctx.open(); }
       };
       body.appendChild(el("div", { class: "item" }, el("p", { class: "q" }, it.q), el("div", { class: "pair" }, a, l), el("div", { class: "foot" }, b, st)));
     });
+    paintMarks();
     if (def.speed) body.appendChild(el("p", { class: "muted" }, "정답 +2점, 문제마다 가장 빨리 맞힌 3명 +1점. 다시 제출하면 제출 시각이 바뀌어요."));
   });
+  return () => unsub();
 };
 
 // ---------- 친구에게 문제 내기 ----------

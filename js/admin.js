@@ -68,7 +68,13 @@ function selectSlide(i) {
     S.unsub.forEach((f) => f()); S.unsub = []; S.docs = []; S.secrets = {}; S.assign = null;
     const def = ACT[id];
     if (RESPONDS(id)) {
-      S.unsub.push(onSnapshot(respCol(id), (qs) => { S.docs = qs.docs.map((d) => ({ no: d.id, ...d.data() })); drawRight(); }));
+      S.unsub.push(onSnapshot(respCol(id), (qs) => {
+        S.docs = qs.docs.map((d) => ({ no: d.id, ...d.data() })); drawRight();
+        // 채점형 활동은 학생이 답을 내거나 고칠 때마다 자동 채점
+        if (["search", "makequiz", "hunt"].includes(def.type) && qs.docChanges().some((c) => !c.doc.metadata.hasPendingWrites)) {
+          clearTimeout(S.markT); S.markT = setTimeout(() => applyMarks(id).catch(() => {}), 1200);
+        }
+      }));
       S.unsub.push(onSnapshot(assignRef(id), (s) => { S.assign = s.exists() ? s.data() : null; drawRight(); }));
       const secAct = def.type === "hunt" ? "p2-mission" : id;
       if (["makequiz", "post", "hunt"].includes(def.type)) S.unsub.push(onSnapshot(secretCol(secAct), (qs) => { S.secrets = {}; qs.forEach((d) => (S.secrets[d.id] = d.data())); drawRight(); }));
@@ -187,6 +193,14 @@ async function loadSecrets(id) {
   const qs = await getDocs(secretCol(def.type === "hunt" ? "p2-mission" : id));
   const o = {}; qs.forEach((d) => (o[d.id] = d.data())); return o;
 }
+// 채점 대상이 되는 학생 답 (직접 채점 뒤 답이 바뀌면 다시 자동 채점하기 위해 기억)
+function answerOf(id, d, k) {
+  const t = ACT[id].type;
+  if (t === "search") return String(d.data?.[k]?.a ?? "");
+  if (t === "makequiz") return String(d.solve?.[k] ?? "");
+  if (t === "hunt") return JSON.stringify(d.data?.[k] ?? null);
+  return "";
+}
 // 수동으로 바꾼 칸(manual)은 그대로 두고 나머지를 자동 채점해 resp 문서에 씁니다.
 async function applyMarks(id) {
   const secrets = await loadSecrets(id);
@@ -196,18 +210,20 @@ async function applyMarks(id) {
     const d = snap.data(), marks = { ...(d.marks || {}) }, manual = d.manual || {};
     let changed = false;
     for (const k of markKeys(id, d)) {
-      if (manual[k]) continue;
+      if (typeof manual[k] === "string" && manual[k] === answerOf(id, d, k)) continue;
       const m = autoMark(id, d, k, secrets);
       if (m === undefined) continue;
       if (JSON.stringify(marks[k]) !== JSON.stringify(m)) { marks[k] = m; changed = true; }
     }
     if (changed) { b.set(snap.ref, { marks }, { merge: true }); n++; }
+    else if (Object.values(manual).some((v) => v === true)) { /* 예전 방식 표시는 다음 직접 채점 때 정리 */ }
   });
   if (n) await b.commit();
   return n;
 }
 async function setMark(id, no, k, val) {
-  await setDoc(respRef(id, no), { marks: { [k]: val }, manual: { [k]: true } }, { merge: true });
+  const d = S.docs.find((x) => x.no === String(no)) || {};
+  await setDoc(respRef(id, no), { marks: { [k]: val }, manual: { [k]: answerOf(id, d, k) } }, { merge: true });
 }
 
 // ---------- 오른쪽 ----------
@@ -223,7 +239,7 @@ function drawRight() {
 
 function markBtn(id, d, k, sub) {
   const m = d.marks?.[k]; const val = sub ? m?.[sub] : m;
-  const manual = d.manual?.[k];
+  const manual = typeof d.manual?.[k] === "string" && d.manual[k] === answerOf(id, d, k);
   const b = el("button", { class: "mk " + (val === true ? "y" : val === false ? "n" : "") + (manual ? "" : " auto"), title: manual ? "직접 채점함" : "자동 채점 (클릭해서 바꾸기)" }, val === true ? "O" : val === false ? "X" : "?");
   b.onclick = () => {
     const nv = !(val === true);
