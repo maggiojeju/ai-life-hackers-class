@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AI 라이프 해커스 강사</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body class="admin">
+<div id="login" class="login" hidden>
+  <div class="gate-card">
+    <p class="eyebrow">강사용 관리 화면</p>
+    <h1>AI 라이프 해커스</h1>
+    <button id="login-btn" class="btn primary big">Google 계정으로 로그인</button>
+    <p id="login-msg" class="muted"></p>
+  </div>
+</div>
+<div id="adm" class="adm" hidden>
+  <aside><ul id="slist" class="slist"></ul></aside>
+  <div class="center-col">
+    <div class="ctrl"><b id="curinfo"></b><span style="margin-left:auto" class="stat" id="who"></span><button id="logout" class="btn ghost">로그아웃</button></div>
+    <div class="ctrl" id="ctrl"></div>
+    <div id="preview"></div>
+    <div class="ctrl" id="actctrl"></div>
+    <div class="ctrl" id="bvctrl"></div>
+    <div class="ctrl"><a class="btn ghost" href="board.html" target="_blank">대시보드 열기 ↗</a><a class="btn ghost" href="index.html" target="_blank">학생 화면 열기 ↗</a><span class="stat">← → 키로 넘기기</span></div>
+    <div id="notes" class="notes"></div>
+  </div>
+  <div class="right-col">
+    <div class="tabs2">
+      <button class="btn" data-tab="resp">응답·채점</button>
+      <button class="btn" data-tab="live">결과 미리보기</button>
+      <button class="btn" data-tab="score">점수</button>
+      <button class="btn" data-tab="codes">학생 코드</button>
+      <button class="btn" data-tab="tools">도구</button>
+    </div>
+    <div id="right"></div>
+  </div>
+</div>
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+rules_version = '2';
+// AI 라이프 해커스 수업 웹앱 보안 규칙
+// - 서버에는 이름을 저장하지 않습니다. 학생은 코드로 입장하고 번호로만 기록됩니다.
+// - 강사는 admins/{이메일} 문서가 있는 Google 계정입니다.
+// - 수업이 끝나면 README의 '수업 후 잠그기' 규칙으로 바꿉니다.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function isTeacher() {
+      return signed() && request.auth.token.get('email', '') != ''
+        && request.auth.token.get('email_verified', false) == true
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email));
+    }
+    function isMember() { return signed() && exists(/databases/$(database)/documents/members/$(request.auth.uid)); }
+    function myNo() { return get(/databases/$(database)/documents/members/$(request.auth.uid)).data.no; }
+    // act 형식: "<세션ID>__<활동ID>"
+    function isOpen(act) {
+      let parts = act.split('__');
+      let s = get(/databases/$(database)/documents/sessions/$(parts[0])).data;
+      return !(parts[1] in s.get('closed', {}));
+    }
+    function validCode(d) {
+      return d.keys().hasOnly(['code', 'no', 'at']) && d.code is string && d.no is string
+        && get(/databases/$(database)/documents/codes/$(d.code)).data.no == d.no;
+    }
+
+    match /admins/{email} {
+      allow get: if signed() && request.auth.token.get('email', '') == email;
+      allow list, write: if false;
+    }
+    match /sessions/{sid} { allow read: if signed(); allow write: if isTeacher(); }
+    match /roster/{sid} { allow read: if signed(); allow write: if isTeacher(); }
+    match /codes/{code} {
+      allow get: if signed();
+      allow list, write: if isTeacher();
+    }
+    match /members/{uid} {
+      allow get: if signed() && (request.auth.uid == uid || isTeacher());
+      allow list: if isTeacher();
+      allow create, update: if (signed() && request.auth.uid == uid && validCode(request.resource.data)) || isTeacher();
+      allow delete: if isTeacher();
+    }
+    match /resp/{act}/u/{no} {
+      allow read: if signed();
+      allow create: if isTeacher() || (isMember() && myNo() == no && isOpen(act)
+        && request.resource.data.no == no
+        && request.resource.data.keys().hasOnly(['no', 'data', 'at', 'solve']));
+      allow update: if isTeacher() || (isMember() && myNo() == no && isOpen(act)
+        && request.resource.data.no == no
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['no', 'data', 'at', 'solve']));
+      allow delete: if isTeacher();
+    }
+    match /secret/{act}/u/{no} {
+      allow read: if isTeacher() || (isMember() && myNo() == no);
+      allow write: if isTeacher() || (isMember() && myNo() == no && isOpen(act) && request.resource.data.no == no);
+    }
+    match /assign/{act} { allow read: if signed(); allow write: if isTeacher(); }
+    match /scores/{sid}/u/{no} { allow read: if signed(); allow write: if isTeacher(); }
+  }
+}

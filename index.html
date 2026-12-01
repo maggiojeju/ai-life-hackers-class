@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 라이프 해커스</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body class="student">
+<div id="gate" class="gate" hidden>
+  <div class="gate-card">
+    <p class="eyebrow">AI 라이프 해커스</p>
+    <h1>수업에 입장해요</h1>
+    <form id="code-form" hidden>
+      <label for="code">패들렛에서 복사한 학생 코드</label>
+      <input id="code" autocomplete="off" maxlength="12" placeholder="학생 코드 붙여 넣기">
+      <button class="btn primary big" type="submit">입장</button>
+    </form>
+    <p id="gate-msg" class="muted"></p>
+  </div>
+</div>
+<div id="app" hidden>
+  <header class="bar-top">
+    <b class="brand">AI 라이프 해커스</b>
+    <span id="me" class="chip"></span>
+    <span id="score" class="chip ghost"></span>
+    <nav class="nav">
+      <button id="prev" class="btn">◀ 이전</button>
+      <span id="pos" class="muted"></span>
+      <button id="next" class="btn">다음 ▶</button>
+      <button id="now" class="btn primary" hidden>현재 화면으로</button>
+    </nav>
+  </header>
+  <p id="behind" class="behind" hidden>지난 화면을 보고 있어요. 다 봤으면 '현재 화면으로'를 눌러요.</p>
+  <main class="split">
+    <div id="slide"></div>
+    <section id="act" class="panel"></section>
+  </main>
+</div>
+<script type="module" src="js/student.js"></script>
+</body>
+</html>
