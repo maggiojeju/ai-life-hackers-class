@@ -107,8 +107,7 @@ export const ACT = {
   },
   "p3-answer": { type: "answer", title: "친구 설문에 응답하기", from: "p3-script", count: 2 },
 
-  "p4-nlm": { type: "links", title: "Gemini Canvas", links: [["Gemini 열기", "https://gemini.google.com"]] },
-  "p4-nlm-prompt": { type: "copy", title: "인포그래픽 프롬프트 복사" },
+  "p4-nlm": { type: "copy", title: "인포그래픽 프롬프트 복사" },
   "p4-share": {
     type: "link", title: "인포그래픽 링크 제출", label: "Gemini Canvas 공유 링크 (https://gemini.google.com/share/...)",
     match: /^https:\/\/(gemini\.google\.com|g\.co)\//, gallery: true
