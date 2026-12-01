@@ -152,3 +152,10 @@ body.admin{background:#F2EFE8}
 #me{cursor:pointer}
 .center-col #preview{max-width:calc(62vh*16/9);width:100%;align-self:center}
 .cardview .dcard{margin-top:4px;background:#FFFCF7}
+
+.poster{max-width:100%;max-height:420px;border-radius:10px;border:1px solid var(--line);margin-top:8px}
+.pgallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pgallery figure{margin:0;text-align:center}
+.pgallery img{width:100%;aspect-ratio:9/16;object-fit:cover;object-position:top;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;background:#fff}
+.pgallery img.zoom{position:fixed;inset:2vh 0 0 0;margin:auto;width:auto;height:96vh;max-width:96vw;aspect-ratio:auto;object-fit:contain;z-index:1000;cursor:zoom-out;box-shadow:0 0 0 100vmax rgba(0,0,0,.7)}
+.pgallery figcaption{font-size:13px;color:var(--muted);font-weight:700}

@@ -300,6 +300,7 @@ function drawResp(host) {
     } else if (def.type === "hunt") {
       cell = Object.entries(v).map(([tno, g]) => el("div", {}, `${tno}번 글 → ${(g.tech || []).map((i) => TECH[i].slice(0, 1)).join("")} ${g.phrase ? `"${g.phrase}"` : ""} `, "기법", markBtn(id, d, tno, "tech"), " 문구", markBtn(id, d, tno, "phrase")));
     } else if (def.type === "link") cell = link(v.url, v.url);
+    else if (def.type === "image") cell = v.img ? el("img", { src: v.img, style: "max-height:240px" }) : null;
     else if (def.type === "answer") cell = "응답한 설문: " + (v.done || []).join(", ");
     else if (def.type === "game") cell = `${v.totalSec}초 · 함정 ${v.traps}번 · ${v.plays || 1}회 플레이`;
     t.appendChild(el("tr", {}, el("td", { style: "white-space:nowrap" }, who(d.no)), el("td", {}, cell)));

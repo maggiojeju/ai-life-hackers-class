@@ -107,11 +107,8 @@ export const ACT = {
   },
   "p3-answer": { type: "answer", title: "친구 설문에 응답하기", from: "p3-script", count: 2 },
 
-  "p4-nlm": { type: "copy", title: "인포그래픽 프롬프트 복사" },
-  "p4-share": {
-    type: "link", title: "인포그래픽 링크 제출", label: "Gemini Canvas 공유 링크 (https://gemini.google.com/share/...)",
-    match: /^https:\/\/(gemini\.google\.com|g\.co)\//, gallery: true
-  },
+  "p4-nlm": { type: "copy", title: "인포그래픽 요청문 복사", links: [["NotebookLM 열기", "https://notebooklm.google.com"]] },
+  "p4-share": { type: "image", title: "인포그래픽 이미지 올리기", label: "NotebookLM에서 다운로드한 인포그래픽 이미지", gallery: true },
   "p4-kahoot": { type: "links", title: "카훗", links: [["kahoot.it 열기", "https://kahoot.it"]] },
   "p4-game": { type: "game", title: "급식왕 탈출" },
   "p4-name": {

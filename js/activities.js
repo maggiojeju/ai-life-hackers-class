@@ -446,6 +446,35 @@ R.link = (body, ctx, def) => {
   return () => unsub();
 };
 
+// ---------- 이미지 올리기 + 갤러리 ----------
+R.image = (body, ctx, def) => {
+  let unsub = () => {};
+  if (def.links) body.appendChild(linkRow(def.links));
+  loadMine(ctx).then((mine) => {
+    let data = (mine && mine.data && mine.data.img) || null;
+    const prev = el("img", { class: "poster", alt: "내 인포그래픽 미리보기" });
+    const inp = el("input", { type: "file", accept: "image/*", disabled: !ctx.open() });
+    const paint = () => { prev.style.display = data ? "block" : "none"; if (data) prev.src = data; };
+    inp.onchange = async () => { if (!inp.files[0]) return; data = await resizeImage(inp.files[0], 1600, 0.75); paint(); };
+    paint();
+    body.appendChild(el("div", { class: "item" }, el("p", { class: "q" }, def.label), inp, prev));
+    body.appendChild(footer(ctx, "이미지 올리기", async () => {
+      if (!data) { toast("이미지 파일을 골라 주세요"); return false; }
+      await save(ctx, { img: data });
+    }, !!mine));
+    if (def.gallery) {
+      const g = el("div", { class: "pgallery" });
+      body.append(el("p", { class: "q" }, "친구들의 인포그래픽 (누르면 크게)"), g);
+      unsub = onSnapshot(respCol(ctx.id), (qs) => {
+        g.innerHTML = "";
+        qs.docs.map((d) => d.data()).filter((r) => r.data?.img && String(r.data.img).startsWith("data:image/")).sort((a, b) => a.no - b.no)
+          .forEach((r) => { const im = el("img", { src: r.data.img, alt: `${r.no}번 인포그래픽` }); im.onclick = () => im.classList.toggle("zoom"); g.appendChild(el("figure", {}, im, el("figcaption", {}, `${r.no}번`))); });
+      });
+    }
+  });
+  return () => unsub();
+};
+
 // ---------- 친구 설문 응답하기 ----------
 R.answer = (body, ctx, def) => {
   let links = {}, done = {}, mineDone = [], picks = null;
@@ -506,7 +535,8 @@ function linkRow(links) {
   return el("div", { class: "links" }, ...links.map(([t, u]) => el("a", { class: "btn", href: u, target: "_blank", rel: "noopener" }, t + " ↗")));
 }
 R.links = (body, ctx, def) => { body.appendChild(linkRow(def.links)); };
-R.copy = (body, ctx) => {
+R.copy = (body, ctx, def) => {
   const text = ctx.slide.pre || "";
-  body.append(el("pre", { class: "copybox" }, text), el("div", { class: "foot" }, el("button", { class: "btn primary", onclick: () => copyText(text) }, "프롬프트 복사"), el("a", { class: "btn ghost", href: "https://gemini.google.com", target: "_blank", rel: "noopener" }, "Gemini 열기 ↗")));
+  const links = (def && def.links) || [["Gemini 열기", "https://gemini.google.com"]];
+  body.append(el("pre", { class: "copybox" }, text), el("div", { class: "foot" }, el("button", { class: "btn primary", onclick: () => copyText(text) }, "복사하기"), ...links.map(([t, u]) => el("a", { class: "btn ghost", href: u, target: "_blank", rel: "noopener" }, t + " ↗"))));
 };

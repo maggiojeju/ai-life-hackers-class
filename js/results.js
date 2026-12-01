@@ -73,6 +73,8 @@ export function drawResults(host, id, docs, ctx) {
     }
   } else if (T === "link") {
     host.appendChild(el("div", { class: "gallery" }, ...docs.filter((d) => safeUrl(d.data?.url)).sort((a, b) => a.no - b.no).map((d) => el("a", { class: "gcard", href: safeUrl(d.data.url), target: "_blank", rel: "noopener" }, `${d.no}번`, el("small", {}, "열기 ↗")))));
+  } else if (T === "image") {
+    host.appendChild(el("div", { class: "pgallery" }, ...docs.filter((d) => String(d.data?.img || "").startsWith("data:image/")).sort((a, b) => a.no - b.no).map((d) => { const im = el("img", { src: d.data.img, alt: `${d.no}번` }); im.onclick = () => im.classList.toggle("zoom"); return el("figure", {}, im, el("figcaption", {}, `${d.no}번`)); })));
   } else if (T === "answer") {
     const cnt = {};
     docs.forEach((d) => (d.data?.done || []).forEach((x) => (cnt[x] = (cnt[x] || 0) + 1)));
