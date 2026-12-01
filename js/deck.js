@@ -101,11 +101,10 @@ export const ACT = {
     ]
   },
   "p3-script": {
-    type: "link", title: "내 설문 응답 링크 제출", label: "Google Forms 응답 링크 (https://docs.google.com/forms/...)",
+    type: "link", title: "내 설문 만들고 응답 링크 제출", copyPre: true, label: "Google Forms 응답 링크 (https://docs.google.com/forms/...)",
     match: /^https:\/\/(docs\.google\.com\/forms|forms\.gle)\//,
     links: [["Gemini", "https://gemini.google.com"], ["Apps Script", "https://script.google.com"]]
   },
-  "p3-prompt": { type: "copy", title: "프롬프트 틀 복사" },
   "p3-answer": { type: "answer", title: "친구 설문에 응답하기", from: "p3-script", count: 2 },
 
   "p4-nlm": { type: "links", title: "Gemini Canvas", links: [["Gemini 열기", "https://gemini.google.com"]] },

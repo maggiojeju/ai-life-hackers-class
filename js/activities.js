@@ -416,6 +416,10 @@ R.hunt = (body, ctx) => {
 // ---------- 링크 제출 ----------
 R.link = (body, ctx, def) => {
   let unsub = () => {};
+  if (def.copyPre && ctx.slide.pre) {
+    const text = ctx.slide.pre;
+    body.append(el("p", { class: "q" }, "① 프롬프트 틀 복사 → [ ] 빈칸 채우기"), el("pre", { class: "copybox" }, text), el("div", { class: "foot" }, el("button", { class: "btn primary", onclick: () => copyText(text) }, "프롬프트 복사")));
+  }
   if (def.links) body.appendChild(linkRow(def.links));
   loadMine(ctx).then((mine) => {
     const inp = el("input", { type: "url", maxlength: 600, disabled: !ctx.open(), placeholder: def.label });
