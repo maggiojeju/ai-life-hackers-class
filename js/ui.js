@@ -83,3 +83,11 @@ export const isCorrect = (item, v) => {
   }
   return Number(v) === item.answer;
 };
+
+// 번호 + 이름으로 입장 키를 만듭니다. 서버에는 이름 대신 이 키(해시)만 저장됩니다.
+export async function nameKey(no, name) {
+  const n = String(parseInt(no, 10));
+  const nm = String(name || "").normalize("NFC").replace(/\s/g, "");
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`alh-v1:${n}:${nm}`));
+  return "K" + [...new Uint8Array(buf)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
+}

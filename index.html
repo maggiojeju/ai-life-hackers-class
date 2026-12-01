@@ -14,8 +14,10 @@
     <p class="eyebrow">AI 라이프 해커스</p>
     <h1>수업에 입장해요</h1>
     <form id="code-form" hidden>
-      <label for="code">패들렛에서 복사한 학생 코드</label>
-      <input id="code" autocomplete="off" maxlength="12" placeholder="학생 코드 붙여 넣기">
+      <label for="sno">번호</label>
+      <input id="sno" type="number" min="1" max="60" inputmode="numeric" autocomplete="off" placeholder="예: 7">
+      <label for="sname">이름</label>
+      <input id="sname" autocomplete="off" maxlength="20" placeholder="예: 홍길동">
       <button class="btn primary big" type="submit">입장</button>
     </form>
     <p id="gate-msg" class="muted"></p>

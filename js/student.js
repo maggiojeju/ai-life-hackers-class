@@ -2,7 +2,7 @@ import { configured, auth, db, anon, doc, getDoc, setDoc, onSnapshot, serverTime
 import { loadDeck } from "./deck.js";
 import { SlideView } from "./slide-view.js";
 import { renderActivity, errMsg } from "./activities.js";
-import { el, $, toast } from "./ui.js";
+import { el, $, toast, nameKey } from "./ui.js";
 
 const S = { no: null, sess: null, view: 0, follow: true, deck: null, actKey: "", cleanup: () => {} };
 
@@ -17,16 +17,17 @@ async function main() {
 
 function askCode(user) {
   $("#gate").hidden = false;
-  const f = $("#code-form"), inp = $("#code"), msg = $("#gate-msg");
-  f.hidden = false; inp.focus();
+  const f = $("#code-form"), msg = $("#gate-msg");
+  f.hidden = false; $("#sno").focus();
   f.onsubmit = async (e) => {
     e.preventDefault();
-    const code = inp.value.trim().toUpperCase().replace(/\s/g, "");
-    if (!code) return;
+    const no = $("#sno").value.trim(), name = $("#sname").value.trim();
+    if (!/^\d+$/.test(no) || !name) { msg.textContent = "번호와 이름을 모두 적어 주세요."; return; }
+    const code = await nameKey(no, name);
     msg.textContent = "확인 중…";
     try {
       const s = await getDoc(doc(db, "codes", code));
-      if (!s.exists()) { msg.textContent = "코드를 찾을 수 없어요. 패들렛의 코드를 다시 확인해 주세요."; return; }
+      if (!s.exists()) { msg.textContent = "번호와 이름이 명단과 맞지 않아요. 다시 확인해 주세요."; return; }
       const no = String(s.data().no);
       await setDoc(doc(db, "members", user.uid), { code, no, at: serverTimestamp() });
       start(no);

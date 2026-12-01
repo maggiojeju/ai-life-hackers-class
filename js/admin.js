@@ -3,7 +3,7 @@ import { configured, auth, db, googleLogin, signOut, onAuthStateChanged, doc, ge
 import { loadDeck, ACT, TECH, RESPONDS } from "./deck.js";
 import { SlideView } from "./slide-view.js";
 import { drawResults } from "./results.js";
-import { el, $, toast, safeUrl, looseMatch, isCorrect, ringAssign, seededShuffle } from "./ui.js";
+import { el, $, toast, safeUrl, looseMatch, isCorrect, ringAssign, seededShuffle, nameKey } from "./ui.js";
 
 // 자동 채점 기본 키워드 (쉼표로 여러 개). 관리 화면에서 바꾸면 비밀 문서에 저장됩니다.
 const DEFAULT_KEYS = { "p1-lensquiz": { l1: "갈릴리, galilee", l2: "가드너, gardner", l3: "" }, "p1-contest": { q4: "", q5: "", q6: "", q7: "" } };
@@ -344,27 +344,31 @@ async function drawScoreTab(host) {
   host.appendChild(t);
 }
 
-// ---------- 학생 코드 ----------
+// ---------- 학생 명단 ----------
 function drawCodes(host) {
-  const ta = el("textarea", { class: "mono", rows: 12, placeholder: "엑셀에서 번호·이름·학생코드 열을 복사해 붙여 넣기\n1\t홍길동\tAB12CD\n또는\n1\tAB12CD" });
+  const ta = el("textarea", { class: "mono", rows: 12, placeholder: "엑셀에서 번호·이름 열을 복사해 붙여 넣기\n1\t홍길동\n2\t김철수\n(뒤에 다른 열이 있어도 괜찮아요)" });
   host.append(el("p", { class: "stat" }, `등록된 학생: ${S.nos.length}명`),
-    el("p", { class: "stat" }, "서버에는 번호와 코드만 저장합니다. 이름은 이 브라우저에만 저장되어 관리 화면에서만 보입니다."), ta,
-    el("div", { class: "ctrl" }, el("button", { class: "btn primary", onclick: () => saveCodes(ta.value) }, "코드 등록")));
+    el("p", { class: "stat" }, "학생은 번호와 이름으로 입장합니다. 서버에는 이름 대신 번호+이름으로 만든 암호화 키만 저장되고, 이름은 이 브라우저에만 남아 관리 화면에서만 보입니다. 다시 등록하면 이전 명단은 지워집니다."), ta,
+    el("div", { class: "ctrl" }, el("button", { class: "btn primary", onclick: () => saveCodes(ta.value) }, "명단 등록")));
 }
 async function saveCodes(text) {
-  const rows = text.split(/\r?\n/).map((l) => l.split(/\t|,/).map((x) => x.trim())).filter((r) => r.length >= 2 && /^\d+$/.test(r[0]));
-  if (!rows.length) return toast("번호로 시작하는 줄이 없어요");
-  const names = {}, b = writeBatch(db), nos = [];
-  rows.forEach((r) => {
-    const no = String(parseInt(r[0], 10)), code = r[r.length - 1].toUpperCase().replace(/\s/g, "");
-    if (r.length >= 3) names[no] = r[1];
-    nos.push(Number(no));
-    b.set(doc(db, "codes", code), { no });
-  });
+  const rows = text.split(/\r?\n/).map((l) => l.split(/\t|,/).map((x) => x.trim())).filter((r) => r.length >= 2 && /^\d+$/.test(r[0]) && r[1]);
+  if (!rows.length) return toast("'번호, 이름'으로 된 줄이 없어요");
+  const old = await getDocs(collection(db, "codes"));
+  const names = {}, nos = [], refs = [];
+  for (const r of rows) {
+    const no = String(parseInt(r[0], 10));
+    names[no] = r[1]; nos.push(Number(no));
+    refs.push([doc(db, "codes", await nameKey(no, r[1])), { no }]);
+  }
+  const keep = new Set(refs.map(([ref]) => ref.id));
+  const b = writeBatch(db);
+  old.forEach((d) => { if (!keep.has(d.id)) b.delete(d.ref); });
+  refs.forEach(([ref, v]) => b.set(ref, v));
   nos.sort((a, b) => a - b);
   b.set(doc(db, "roster", SESSION_ID), { nos });
   await b.commit();
-  if (Object.keys(names).length) { S.names = names; try { localStorage.setItem(`alh-names-${SESSION_ID}`, JSON.stringify(names)); } catch {} }
+  S.names = names; try { localStorage.setItem(`alh-names-${SESSION_ID}`, JSON.stringify(names)); } catch {}
   toast(`${rows.length}명 등록 완료`);
 }
 
