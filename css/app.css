@@ -159,3 +159,8 @@ body.admin{background:#F2EFE8}
 .pgallery img{width:100%;aspect-ratio:9/16;object-fit:cover;object-position:top;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;background:#fff}
 .pgallery img.zoom{position:fixed;inset:2vh 0 0 0;margin:auto;width:auto;height:96vh;max-width:96vw;aspect-ratio:auto;object-fit:contain;z-index:1000;cursor:zoom-out;box-shadow:0 0 0 100vmax rgba(0,0,0,.7)}
 .pgallery figcaption{font-size:13px;color:var(--muted);font-weight:700}
+
+.tips{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.tips summary{cursor:pointer;font-weight:700;color:var(--navy)}
+.tips ul{margin:8px 0 4px;padding-left:20px;line-height:1.55}
+.tips li{margin-bottom:6px}

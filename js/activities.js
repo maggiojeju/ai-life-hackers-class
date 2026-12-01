@@ -326,7 +326,10 @@ export function dataCardNode(c, withTools) {
     el("p", { class: "src" }, "출처: " + c.src),
     withTools ? el("div", { class: "foot" },
       c.sheet ? el("a", { class: "btn primary", href: `https://docs.google.com/spreadsheets/d/${c.sheet}/copy`, target: "_blank", rel: "noopener" }, "내 시트로 사본 만들기 ↗") : null,
-      el("button", { class: "btn", onclick: () => copyText(tsv) }, "표만 복사")) : null);
+      el("button", { class: "btn", onclick: () => copyText(tsv) }, "표만 복사")) : null,
+    withTools && c.tips ? el("details", { class: "tips" }, el("summary", {}, "💡 이 데이터로 쓸 수 있는 기법"),
+      el("ul", {}, ...c.tips.map(([k, v]) => el("li", {}, el("b", {}, k), " ", v))),
+      el("p", { class: "muted" }, "숫자 자체를 바꾸는 건 반칙! 진짜 숫자로만 착시를 만들어요.")) : null);
 }
 R.datacards = (body) => {
   body.appendChild(el("p", { class: "muted" }, "'내 시트로 사본 만들기' → '사본 만들기' 누르기 → 표 선택 → 삽입 → 차트"));
