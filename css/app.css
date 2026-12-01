@@ -151,3 +151,4 @@ body.admin{background:#F2EFE8}
 .codebox{display:grid;gap:6px}
 #me{cursor:pointer}
 .center-col #preview{max-width:calc(62vh*16/9);width:100%;align-self:center}
+.cardview .dcard{margin-top:4px;background:#FFFCF7}

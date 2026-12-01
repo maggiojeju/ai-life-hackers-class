@@ -324,10 +324,12 @@ export function dataCardNode(c, withTools) {
   const tsv = [c.cols, ...c.rows].map((r) => r.join("\t")).join("\n");
   return el("div", { class: "dcard" }, el("h4", {}, c.title), tbl, c.note ? el("p", { class: "muted" }, c.note) : null,
     el("p", { class: "src" }, "출처: " + c.src),
-    withTools ? el("div", { class: "foot" }, el("button", { class: "btn", onclick: () => copyText(tsv) }, "표 복사"), el("a", { class: "btn ghost", href: "https://sheets.new", target: "_blank", rel: "noopener" }, "새 시트 열기")) : null);
+    withTools ? el("div", { class: "foot" },
+      c.sheet ? el("a", { class: "btn primary", href: `https://docs.google.com/spreadsheets/d/${c.sheet}/copy`, target: "_blank", rel: "noopener" }, "내 시트로 사본 만들기 ↗") : null,
+      el("button", { class: "btn", onclick: () => copyText(tsv) }, "표만 복사")) : null);
 }
 R.datacards = (body) => {
-  body.appendChild(el("p", { class: "muted" }, "① 새 시트 열기 → ② 표 복사 → ③ 시트 A1 칸에 붙여 넣기 → ④ 삽입 → 차트"));
+  body.appendChild(el("p", { class: "muted" }, "'내 시트로 사본 만들기' → '사본 만들기' 누르기 → 표 선택 → 삽입 → 차트"));
   body.appendChild(el("div", { class: "dgrid" }, ...DATACARDS.map((c) => dataCardNode(c, true))));
 };
 
@@ -337,7 +339,11 @@ R.post = async (body, ctx) => {
   let sec = null; try { const s = await getDoc(secretRef(ctx.id, ctx.no)); sec = s.exists() ? s.data() : null; } catch {}
   const d = (mine && mine.data) || {};
   const dis = !ctx.open();
-  const card = choiceGroup({ kind: "radio", opts: DATACARDS.map((c) => c.title) }, DATACARDS.findIndex((c) => c.id === d.card), dis);
+  const cardView = el("div", { class: "cardview" });
+  const showCard = (i) => { cardView.innerHTML = ""; if (i != null && i >= 0) cardView.appendChild(dataCardNode(DATACARDS[i], true)); };
+  const card = choiceGroup({ kind: "radio", opts: DATACARDS.map((c) => c.title) }, DATACARDS.findIndex((c) => c.id === d.card), false, showCard);
+  if (dis) card.btns.forEach((x) => x.classList.add("locked"));
+  showCard(DATACARDS.findIndex((c) => c.id === d.card));
   const img = imagePicker(d.img);
   const title = el("input", { type: "text", maxlength: 60, disabled: dis, placeholder: "제목 (예: 보증금제, 결국 실패?)" }); title.value = d.title || "";
   const text = el("textarea", { rows: 3, maxlength: 300, disabled: dis, placeholder: "본문 3줄" }); text.value = d.body || "";
@@ -345,7 +351,7 @@ R.post = async (body, ctx) => {
   const tech = choiceGroup({ kind: "check", multi: 2, opts: TECH }, sec ? sec.tech : [], dis);
   const phrase = el("input", { type: "text", maxlength: 80, disabled: dis, placeholder: "문구 함정에 쓴 표현 (예: 절반밖에)" }); phrase.value = (sec && sec.phrase) || "";
   body.append(
-    el("div", { class: "item" }, el("p", { class: "q" }, "1. 데이터 카드 고르기"), card.node),
+    el("div", { class: "item" }, el("p", { class: "q" }, "1. 데이터 카드 고르기 (누르면 데이터와 시트 사본 버튼이 나와요)"), card.node, cardView),
     el("div", { class: "item" }, el("p", { class: "q" }, "2. 시트로 만든 그래프 캡처 올리기"), img.node),
     el("div", { class: "item" }, el("p", { class: "q" }, "3. 게시물 쓰기"), title, text, tags),
     el("div", { class: "item secret" }, el("p", { class: "q" }, "🔒 비밀 칸: 내가 쓴 기법 1~2개와 문구 함정"), tech.node, phrase),
