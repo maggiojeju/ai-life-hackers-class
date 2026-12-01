@@ -146,3 +146,6 @@ body.admin{background:#F2EFE8}
 .admin textarea.mono{font-family:ui-monospace,monospace;font-size:13px}
 .login{display:grid;place-items:center;height:100vh}
 .stat{font-size:13px;color:var(--muted)}
+.code{font-family:ui-monospace,monospace;font-size:28px;font-weight:900;letter-spacing:3px;background:var(--orange-soft);border-radius:10px;padding:6px 14px}
+.codebox{display:grid;gap:6px}
+#me{cursor:pointer}

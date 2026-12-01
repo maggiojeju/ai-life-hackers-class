@@ -91,3 +91,10 @@ export async function nameKey(no, name) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`alh-v1:${n}:${nm}`));
   return "K" + [...new Uint8Array(buf)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
+
+// 이름만으로 만든 키 (사전 설문 코드 찾기용). 서버에는 이름 대신 이 키만 저장됩니다.
+export async function nameOnlyKey(name) {
+  const nm = String(name || "").normalize("NFC").replace(/\s/g, "");
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`alh-name-v1:${nm}`));
+  return "N" + [...new Uint8Array(buf)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
+}

@@ -1,7 +1,7 @@
 // 학생 화면의 활동 패널. 슬라이드마다 ACT 정의에 맞는 입력 화면을 그립니다.
-import { el, toast, safeUrl, resizeImage, copyText, isCorrect, hash } from "./ui.js";
+import { el, toast, safeUrl, resizeImage, copyText, isCorrect, hash, nameOnlyKey } from "./ui.js";
 import { ACT, TECH, DATACARDS } from "./deck.js";
-import { db, getDoc, setDoc, onSnapshot, serverTimestamp, respRef, respCol, secretRef, assignRef } from "./fb.js";
+import { db, doc, getDoc, setDoc, onSnapshot, serverTimestamp, respRef, respCol, secretRef, assignRef } from "./fb.js";
 
 const R = {};
 
@@ -118,6 +118,38 @@ R.survey = R.quiz = (body, ctx, def) => {
       await save(ctx, data);
     }, !!mine));
   });
+};
+
+// ---------- 외부 사전 설문 (학생 코드 찾기 + 링크) ----------
+R.extsurvey = (body, ctx, def) => {
+  let saved = "";
+  try { saved = localStorage.getItem("alh-name") || ""; } catch {}
+  const name = el("input", { type: "text", maxlength: 20, placeholder: "내 이름" }); name.value = saved;
+  const out = el("div", { class: "codebox" });
+  const find = el("button", { class: "btn primary" }, "내 학생 코드 찾기");
+  const show = async () => {
+    out.innerHTML = "";
+    if (!name.value.trim()) return toast("이름을 적어 주세요");
+    find.disabled = true;
+    try {
+      const s = await getDoc(doc(db, "survcodes", await nameOnlyKey(name.value)));
+      const codes = s.exists() ? s.data().codes || [] : [];
+      if (!codes.length) { out.appendChild(el("p", { class: "bad" }, "코드를 찾지 못했어요. 이름을 다시 확인하거나 선생님께 알려 주세요.")); return; }
+      if (codes.length > 1) out.appendChild(el("p", { class: "muted" }, "같은 이름이 여러 명이에요. 선생님께 내 코드를 확인하세요."));
+      codes.forEach((c) => out.appendChild(el("div", { class: "foot" }, el("span", { class: "code" }, c), el("button", { class: "btn", onclick: () => copyText(c) }, "복사"))));
+    } catch (e) { toast(errMsg(e)); } finally { find.disabled = false; }
+  };
+  find.onclick = show;
+  name.onkeydown = (e) => { if (e.key === "Enter") show(); };
+  body.append(
+    el("div", { class: "item" }, el("p", { class: "q" }, "1. 이름을 넣고 내 학생 코드 찾기 → 복사"), el("div", { class: "foot" }, name, find), out),
+    el("div", { class: "item" }, el("p", { class: "q" }, "2. 사전 설문 열기 → 코드 붙여 넣기 → 답하기"), el("div", {}, el("a", { class: "btn primary", href: def.url, target: "_blank", rel: "noopener" }, "사전 설문 열기 ↗")))
+  );
+  loadMine(ctx).then((mine) => {
+    body.appendChild(el("div", { class: "item" }, el("p", { class: "q" }, "3. 설문을 다 냈으면 눌러 주세요")));
+    body.appendChild(footer(ctx, "설문 완료!", async () => { await save(ctx, { done: true }); }, !!mine));
+  });
+  if (saved) show();
 };
 
 // ---------- 투표 ----------

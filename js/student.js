@@ -2,7 +2,7 @@ import { configured, auth, db, anon, doc, getDoc, setDoc, onSnapshot, serverTime
 import { loadDeck } from "./deck.js";
 import { SlideView } from "./slide-view.js";
 import { renderActivity, errMsg } from "./activities.js";
-import { el, $, toast, nameKey } from "./ui.js";
+import { el, $, toast } from "./ui.js";
 
 const S = { no: null, sess: null, view: 0, follow: true, deck: null, actKey: "", cleanup: () => {} };
 
@@ -21,15 +21,12 @@ function askCode(user) {
   f.hidden = false; $("#sno").focus();
   f.onsubmit = async (e) => {
     e.preventDefault();
-    const no = $("#sno").value.trim(), name = $("#sname").value.trim();
-    if (!/^\d+$/.test(no) || !name) { msg.textContent = "번호와 이름을 모두 적어 주세요."; return; }
-    const code = await nameKey(no, name);
-    msg.textContent = "확인 중…";
+    const no = String(parseInt($("#sno").value, 10)), name = $("#sname").value.trim();
+    if (!/^\d{1,2}$/.test(no) || no === "0" || !name) { msg.textContent = "번호와 이름을 모두 적어 주세요."; return; }
+    msg.textContent = "입장 중…";
     try {
-      const s = await getDoc(doc(db, "codes", code));
-      if (!s.exists()) { msg.textContent = "번호와 이름이 명단과 맞지 않아요. 다시 확인해 주세요."; return; }
-      const no = String(s.data().no);
-      await setDoc(doc(db, "members", user.uid), { code, no, at: serverTimestamp() });
+      try { localStorage.setItem("alh-name", name); } catch {}
+      await setDoc(doc(db, "members", user.uid), { no, at: serverTimestamp() });
       start(no);
     } catch (err) { console.error(err); msg.textContent = errMsg(err); }
   };
@@ -40,6 +37,13 @@ function start(no) {
   $("#gate").hidden = true;
   $("#app").hidden = false;
   $("#me").textContent = `${no}번`;
+  $("#me").title = "번호를 잘못 적었으면 눌러서 바꿔요";
+  $("#me").onclick = async () => {
+    const v = prompt("내 번호를 다시 적어 주세요", no);
+    const n = String(parseInt(v, 10));
+    if (!v || !/^[1-9][0-9]?$/.test(n) || n === no) return;
+    try { await setDoc(doc(db, "members", auth.currentUser.uid), { no: n, at: serverTimestamp() }); location.reload(); } catch (e) { toast(errMsg(e)); }
+  };
   S.sv = new SlideView($("#slide"));
   onSnapshot(sessRef(), (s) => {
     S.sess = s.exists() ? s.data() : { current: 0 };

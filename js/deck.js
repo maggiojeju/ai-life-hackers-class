@@ -15,14 +15,8 @@ export const ACT = {
   padlet: { type: "links", title: "우리 반 Padlet", links: [["Padlet 열기", "https://숏.한국/인공지능/사대부중"]] },
 
   presurvey: {
-    type: "survey", title: "사전 설문", items: [
-      { id: "freq", kind: "radio", q: "AI(챗GPT, Gemini 등)를 얼마나 자주 쓰나요?", opts: ["거의 안 씀", "한 달에 몇 번", "일주일에 몇 번", "거의 매일"] },
-      { id: "where", kind: "check", q: "AI를 어디에 써 봤나요? (모두 고르기)", opts: ["숙제·공부", "검색·궁금한 것", "그림·영상 만들기", "번역", "대화·고민 상담", "써 본 적 없음"] },
-      { id: "word", kind: "text", q: "'AI' 하면 떠오르는 단어 하나" },
-      { id: "web", kind: "radio", q: "웹페이지를 만들어 본 적이 있나요?", opts: ["없다", "따라 해 본 적 있다", "직접 만들어 봤다"] },
-      { id: "conf", kind: "scale", q: "AI로 무언가를 만들 자신감은?", min: 1, max: 5, lo: "전혀 없다", hi: "아주 많다" },
-      { id: "hope", kind: "long", q: "3일 동안 기대되는 것, 만들어 보고 싶은 것" }
-    ]
+    type: "extsurvey", title: "사전 설문",
+    url: "https://newsac.kosac.re.kr/public/survey"
   },
 
   "p1-what": {

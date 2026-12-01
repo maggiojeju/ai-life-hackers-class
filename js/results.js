@@ -23,7 +23,9 @@ export function drawResults(host, id, docs, ctx) {
     host.appendChild(el("p", { style: "font-size:22px;color:#5A6476" }, "선생님이 공개하면 결과가 나와요"));
     return;
   }
-  if (T === "survey") {
+  if (T === "extsurvey") {
+    head.appendChild(el("p", { style: "font-size:22px;color:#5A6476" }, "설문 완료 버튼을 누른 학생 수예요."));
+  } else if (T === "survey") {
     def.items.forEach((it) => {
       host.appendChild(el("h3", {}, it.q));
       if (it.kind === "radio" || it.kind === "check") drawBars(host.appendChild(el("div", { class: "bars" })), it.opts, docs.map((d) => d.data?.[it.id]));
