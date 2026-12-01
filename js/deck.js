@@ -34,7 +34,9 @@ export const ACT = {
   },
   "p1-paper": { type: "links", title: "논문 검색", links: [["구글 학술검색", "https://scholar.google.co.kr"], ["RISS", "https://www.riss.kr"], ["KCI", "https://www.kci.go.kr"], ["DBpia", "https://www.dbpia.co.kr"]] },
   "p1-contest": {
-    type: "search", title: "검색왕 대회", speed: true, items: [
+    type: "search", title: "검색왕 대회", speed: true,
+    links: [["구글 고급 검색", "https://www.google.com/advanced_search"], ["구글 학술검색", "https://scholar.google.co.kr"], ["RISS", "https://www.riss.kr"], ["KCI", "https://www.kci.go.kr"], ["DBpia", "https://www.dbpia.co.kr"]],
+    items: [
       { id: "q4", q: "4. 고급 검색(사이트): 제주도청 누리집의 일회용컵 보증금제 공식 글", ph: "글 제목" },
       { id: "q5", q: "5. 고급 검색(파일 형식): 제주 생활폐기물 통계가 담긴 PDF", ph: "파일 이름 또는 제목" },
       { id: "q6", q: "6. 정확한 문구: 2023년 제주 출생아 수와 그 출처", ph: "숫자와 출처 기관" },

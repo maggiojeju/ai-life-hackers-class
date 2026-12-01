@@ -198,6 +198,7 @@ export function drawBars(host, opts, values, correct) {
 
 // ---------- 검색 문제 (답 + 출처) ----------
 R.search = (body, ctx, def) => {
+  if (def.links) body.appendChild(linkRow(def.links));
   if (def.images) {
     body.appendChild(el("div", { class: "lens" }, ...def.images.map((src) => el("img", { src, alt: "렌즈 검색용 이미지" }))));
     body.appendChild(el("p", { class: "muted" }, def.hint));
