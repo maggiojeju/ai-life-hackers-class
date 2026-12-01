@@ -12,7 +12,6 @@ const VIZ_OPTS = ["막대", "꺾은선", "원", "산점도", "지도", "표"];
 const MAKE_TYPES = ["렌즈", "사이트", "파일 형식", "정확한 문구", "논문"];
 
 export const ACT = {
-  padlet: { type: "links", title: "우리 반 Padlet", links: [["Padlet 열기", "https://숏.한국/인공지능/사대부중"]] },
 
   presurvey: {
     type: "extsurvey", title: "사전 설문",
