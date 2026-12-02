@@ -89,6 +89,13 @@ export const ACT2 = {
     text: { q: "내가 쓴 프롬프트", ph: "예: 픽셀 아트, 탑다운(버즈아이) 시점, 밤 골목 한가운데 서 있는 노란 후드티 로봇…", long: true },
     links: [["Gemini 열기", "https://gemini.google.com"]]
   },
+  "w-types": {
+    type: "links", title: "웹앱 예시 열어 보기", links: [
+      ["역사의 갈림길 · 한국 현대사 시뮬레이션", "https://kimnaryeong1001-lab.github.io/korean-simulation/"],
+      ["음악 링크 페이지 (Canva 사이트)", "https://jinnaa2.my.canva.site/cute-music-link"],
+      ["잠그미 앱 · 개인정보 동의와 첫 화면 (Canva 사이트)", "https://jinnaa2.my.canva.site/11612"]
+    ]
+  },
   "w-guess": {
     type: "quiz", title: "이 화면은 어떤 웹앱일까?", items: [
       { id: "g1", kind: "radio", q: "1. 문항 · 보기 4개 · 점수", opts: APP_TYPES, answer: 1 },
