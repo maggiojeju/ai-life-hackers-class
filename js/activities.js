@@ -495,16 +495,24 @@ R.answer = (body, ctx, def) => {
     list.innerHTML = "";
     list.appendChild(el("p", { class: "good" }, `내가 응답한 설문 ${mineDone.length}개`));
     if (!Object.keys(links).length) list.appendChild(el("p", { class: "muted" }, "아직 제출된 설문 링크가 없어요."));
-    picks.forEach((n) => {
-      const b = el("button", { class: "btn primary", disabled: !ctx.open() }, "응답했어요");
-      b.onclick = async () => {
+    const row = (n) => {
+      const did = mineDone.includes(n);
+      const b = did ? el("span", { class: "good" }, "응답함 ✓") : el("button", { class: "btn primary", disabled: !ctx.open() }, "응답했어요");
+      if (!did) b.onclick = async () => {
         b.disabled = true;
         try { mineDone = [...new Set([...mineDone, n])]; await save(ctx, { done: mineDone }); toast("고마워요!"); paint(); }
         catch (e) { toast(errMsg(e)); b.disabled = false; }
       };
-      list.appendChild(el("div", { class: "foot rowcard" }, el("b", {}, `${n}번 친구의 설문`), el("span", { class: "muted" }, `응답 ${cnt[n] || 0}명`),
-        el("a", { class: "btn", href: links[n], target: "_blank", rel: "noopener" }, "설문 열기 ↗"), b));
-    });
+      return el("div", { class: "foot rowcard" }, el("b", {}, `${n}번 친구의 설문`), el("span", { class: "muted" }, `응답 ${cnt[n] || 0}명`),
+        el("a", { class: "btn", href: links[n], target: "_blank", rel: "noopener" }, "설문 열기 ↗"), b);
+    };
+    picks.forEach((n) => list.appendChild(row(n)));
+    const all = Object.keys(links).filter((n) => n !== String(ctx.no) && !picks.includes(n))
+      .sort((a, b) => (mineDone.includes(a) - mineDone.includes(b)) || (cnt[a] || 0) - (cnt[b] || 0) || Number(a) - Number(b));
+    if (all.length) {
+      list.appendChild(el("p", { class: "q", style: "margin-top:14px" }, `📋 전체 설문 목록 (${all.length}개 · 응답이 적은 순)`));
+      all.forEach((n) => list.appendChild(row(n)));
+    }
     if (!picks.length && Object.keys(links).length) list.appendChild(el("p", { class: "muted" }, "모든 친구 설문에 응답했어요! 👏"));
   };
   const u1 = onSnapshot(respCol(def.from), (qs) => { links = {}; qs.forEach((d) => { const u = safeUrl(d.data().data?.url); if (u) links[d.id] = u; }); paint(); });
