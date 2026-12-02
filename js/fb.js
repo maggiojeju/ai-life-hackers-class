@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithCredential, signOut, connectAuthEmulator } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, connectFirestoreEmulator, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, collection, serverTimestamp, writeBatch, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig, SESSION_ID } from "./config.js";
+import { firebaseConfig, SESSION_ID, ROSTER_ID } from "./config.js";
 
 // 로컬 테스트: http://localhost:.../?emu 로 열면 Firebase 에뮬레이터에 연결합니다.
 const EMU = ["localhost", "127.0.0.1"].includes(location.hostname) && new URLSearchParams(location.search).has("emu");
@@ -14,6 +14,7 @@ if (EMU) { connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings:
 export { SESSION_ID, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, collection, serverTimestamp, writeBatch, deleteField, onAuthStateChanged, signInAnonymously, signOut };
 
 export const sessRef = () => doc(db, "sessions", SESSION_ID);
+export const rosterRef = () => doc(db, "roster", ROSTER_ID);
 // 활동 문서 경로에 세션 ID를 붙여 일차별로 응답을 나눕니다.
 const k = (act) => `${SESSION_ID}__${act}`;
 export const respCol = (act) => collection(db, "resp", k(act), "u");

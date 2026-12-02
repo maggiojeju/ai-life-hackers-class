@@ -11,7 +11,10 @@ const FIX_OPTS = ["답을 정해 놓고 묻는다", "한 질문에 두 가지", 
 const VIZ_OPTS = ["막대", "꺾은선", "원", "산점도", "지도", "표"];
 const MAKE_TYPES = ["렌즈", "사이트", "파일 형식", "정확한 문구", "논문"];
 
-export const ACT = {
+import { SESSION_ID } from "./config.js";
+import { ACT2 } from "./day2.js";
+
+const ACT1 = {
 
   presurvey: {
     type: "extsurvey", title: "사전 설문",
@@ -117,6 +120,8 @@ export const ACT = {
   }
 };
 
+export const ACT = SESSION_ID === "day1" ? ACT1 : ACT2;
+
 // 응답을 받는 활동 (열기/닫기 대상)
 export const RESPONDS = (id) => ACT[id] && !["links", "copy", "datacards"].includes(ACT[id].type);
 
@@ -177,9 +182,10 @@ export const DATACARDS = [
 let _deck = null;
 export async function loadDeck() {
   if (_deck) return _deck;
-  const meta = await (await fetch("slides/deck.json")).json();
-  const css = await (await fetch("slides/deck.css")).text();
-  const html = await Promise.all(meta.order.map((id) => fetch(`slides/${id}.html`).then((r) => r.text())));
+  const dir = `slides/${SESSION_ID}`;
+  const meta = await (await fetch(`${dir}/deck.json`)).json();
+  const css = await (await fetch(`${dir}/deck.css`)).text();
+  const html = await Promise.all(meta.order.map((id) => fetch(`${dir}/${id}.html`).then((r) => r.text())));
   const slides = meta.order.map((id, i) => {
     const raw = html[i];
     const notes = (raw.match(/<aside>([\s\S]*?)<\/aside>/) || [])[1] || "";

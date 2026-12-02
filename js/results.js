@@ -1,11 +1,12 @@
 // 대시보드와 관리 화면이 함께 쓰는 실시간 결과 그리기
 import { el, safeUrl, isCorrect } from "./ui.js";
 import { ACT, TECH, DATACARDS } from "./deck.js";
-import { drawBars, postNode, dataCardNode } from "./activities.js";
+import { drawBars, postNode, dataCardNode, figNode, formCard, cloudNode } from "./activities.js";
+import { SESSION_ID } from "./config.js";
 
-export const CATS = [
+export const CATS = SESSION_ID === "day1" ? [
   ["search", "🔎 검색왕"], ["quiz", "🧠 퀴즈왕"], ["fact", "🕵️ 팩트체커"], ["trick", "🎭 속임수 장인"], ["lunch", "🍱 급식왕"]
-];
+] : [["quiz", "🧠 퀴즈왕"], ["make", "🛠️ 제출왕"]];
 
 // docs: [{id, ...data}] 형태의 응답 목록
 export function drawResults(host, id, docs, ctx) {
@@ -74,7 +75,11 @@ export function drawResults(host, id, docs, ctx) {
   } else if (T === "link") {
     host.appendChild(el("div", { class: "gallery" }, ...docs.filter((d) => safeUrl(d.data?.url)).sort((a, b) => a.no - b.no).map((d) => el("a", { class: "gcard", href: safeUrl(d.data.url), target: "_blank", rel: "noopener" }, `${d.no}번`, el("small", {}, "열기 ↗")))));
   } else if (T === "image") {
-    host.appendChild(el("div", { class: "pgallery" }, ...docs.filter((d) => String(d.data?.img || "").startsWith("data:image/")).sort((a, b) => a.no - b.no).map((d) => { const im = el("img", { src: d.data.img, alt: `${d.no}번` }); im.onclick = () => im.classList.toggle("zoom"); return el("figure", {}, im, el("figcaption", {}, `${d.no}번`)); })));
+    host.appendChild(el("div", { class: "pgallery" }, ...docs.filter((d) => d.data).sort((a, b) => a.no - b.no).map((d) => figNode(d))));
+  } else if (T === "form") {
+    host.appendChild(el("div", { class: "fwall big" }, ...docs.filter((d) => d.data).sort((a, b) => a.no - b.no).map((d) => formCard(def, d))));
+  } else if (T === "words") {
+    host.appendChild(cloudNode(docs, true));
   } else if (T === "answer") {
     const cnt = {};
     docs.forEach((d) => (d.data?.done || []).forEach((x) => (cnt[x] = (cnt[x] || 0) + 1)));

@@ -156,7 +156,7 @@ body.admin{background:#F2EFE8}
 .poster{max-width:100%;max-height:420px;border-radius:10px;border:1px solid var(--line);margin-top:8px}
 .pgallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .pgallery figure{margin:0;text-align:center}
-.pgallery img{width:100%;aspect-ratio:9/16;object-fit:cover;object-position:top;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;background:#fff}
+.pgallery img{width:100%;height:220px;object-fit:contain;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;background:#fff}
 .pgallery img.zoom{position:fixed;inset:2vh 0 0 0;margin:auto;width:auto;height:96vh;max-width:96vw;aspect-ratio:auto;object-fit:contain;z-index:1000;cursor:zoom-out;box-shadow:0 0 0 100vmax rgba(0,0,0,.7)}
 .pgallery figcaption{font-size:13px;color:var(--muted);font-weight:700}
 
@@ -164,3 +164,19 @@ body.admin{background:#F2EFE8}
 .tips summary{cursor:pointer;font-weight:700;color:var(--navy)}
 .tips ul{margin:8px 0 4px;padding-left:20px;line-height:1.55}
 .tips li{margin-bottom:6px}
+
+/* 2일차 */
+.q .qimg{display:block;margin:0 0 8px 0;max-height:240px}
+.copybox.tall{max-height:42vh;font-size:13px;font-family:ui-monospace,Consolas,monospace}
+.poster.ref{max-height:260px;width:auto;cursor:zoom-in}
+.poster.ref.zoom{position:fixed;inset:0;margin:auto;max-height:94vh;max-width:94vw;z-index:1000;box-shadow:0 0 0 100vmax rgba(0,0,0,.7);cursor:zoom-out}
+.pgallery figcaption .ftxt{display:block;font-weight:400;text-align:left;font-size:12px;line-height:1.35;margin-top:4px;color:var(--ink,#1F2A44)}
+.fwall{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.fwall.big{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.fcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.fwall.big .fcard{font-size:18px}
+.fcard b{color:#E8742A}
+.fcard p{margin:6px 0 0 0;line-height:1.4}
+.fcard small{display:block;color:var(--muted);font-weight:700;font-size:.8em}
+.cloud{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:center;padding:14px;background:#fff;border:1px solid var(--line);border-radius:14px;line-height:1.15}
+.cloud.big{gap:10px 26px;padding:28px;min-height:50vh}

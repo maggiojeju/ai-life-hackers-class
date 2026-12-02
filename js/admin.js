@@ -1,5 +1,5 @@
 import { configured, auth, db, googleLogin, signOut, onAuthStateChanged, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, collection, writeBatch, deleteField, serverTimestamp,
-  sessRef, respCol, respRef, secretCol, secretRef, assignRef, scoreCol, scoreRef, SESSION_ID } from "./fb.js";
+  sessRef, respCol, respRef, secretCol, secretRef, assignRef, scoreCol, scoreRef, rosterRef, SESSION_ID } from "./fb.js";
 import { loadDeck, ACT, TECH, RESPONDS } from "./deck.js";
 import { SlideView } from "./slide-view.js";
 import { drawResults } from "./results.js";
@@ -10,7 +10,7 @@ const DEFAULT_KEYS = { "p1-lensquiz": { l1: "갈릴리, 갈릴래아, galilee", 
 const keysRef = () => secretRef("_keys", "all");
 
 const S = { deck: null, sess: { current: 0 }, sel: 0, tab: "resp", docs: [], secrets: {}, assign: null, keys: {}, unsub: [], names: loadNames(), nos: [] };
-function loadNames() { try { return JSON.parse(localStorage.getItem(`alh-names-${SESSION_ID}`) || "{}"); } catch { return {}; } }
+function loadNames() { try { return JSON.parse(localStorage.getItem(`alh-names-${SESSION_ID}`) || localStorage.getItem("alh-names-day1") || "{}"); } catch { return {}; } }
 const who = (no) => `${no}번${S.names[no] ? " " + S.names[no] : ""}`;
 
 async function main() {
@@ -43,7 +43,7 @@ function start() {
     if (first) S.sel = S.sess.current || 0;
     drawList(); drawCenter();
   });
-  onSnapshot(doc(db, "roster", SESSION_ID), (s) => { S.nos = s.exists() ? s.data().nos || [] : []; drawRight(); });
+  onSnapshot(rosterRef(), (s) => { S.nos = s.exists() ? s.data().nos || [] : []; drawRight(); });
   getDoc(keysRef()).then((s) => { S.keys = s.exists() ? s.data().keys || {} : {}; }).catch(() => {});
   document.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => { S.tab = b.dataset.tab; drawRight(); }));
   $("#logout").onclick = () => signOut(auth);
@@ -300,7 +300,9 @@ function drawResp(host) {
     } else if (def.type === "hunt") {
       cell = Object.entries(v).map(([tno, g]) => el("div", {}, `${tno}번 글 → ${(g.tech || []).map((i) => TECH[i].slice(0, 1)).join("")} ${g.phrase ? `"${g.phrase}"` : ""} `, "기법", markBtn(id, d, tno, "tech"), " 문구", markBtn(id, d, tno, "phrase")));
     } else if (def.type === "link") cell = link(v.url, v.url);
-    else if (def.type === "image") cell = v.img ? el("img", { src: v.img, style: "max-height:240px" }) : null;
+    else if (def.type === "image") cell = el("div", {}, v.img ? el("img", { src: v.img, style: "max-height:240px" }) : null, v.txt ? el("p", {}, v.txt) : null);
+    else if (def.type === "form") cell = def.fields.map((f) => el("div", {}, el("span", { class: "stat" }, f.q.split(/[:?(]/)[0].trim() + ": "), String(f.kind === "radio" ? f.opts[v[f.id]] ?? "" : v[f.id] ?? "")));
+    else if (def.type === "words") cell = (v.words || []).join(", ");
     else if (def.type === "answer") cell = "응답한 설문: " + (v.done || []).join(", ");
     else if (def.type === "game") cell = `${v.totalSec}초 · 함정 ${v.traps}번 · ${v.plays || 1}회 플레이`;
     t.appendChild(el("tr", {}, el("td", { style: "white-space:nowrap" }, who(d.no)), el("td", {}, cell)));
@@ -313,6 +315,7 @@ function drawResp(host) {
 // ---------- 점수 ----------
 async function computeScores() {
   const get = async (id) => (await getDocs(respCol(id))).docs.map((d) => ({ no: d.id, ...d.data() }));
+  if (SESSION_ID !== "day1") return computeScores2(get);
   const sc = {}; const add = (no, k, v) => { sc[no] = sc[no] || { search: 0, quiz: 0, fact: 0, trick: 0, lunch: null }; sc[no][k] += v; };
   S.nos.forEach((n) => add(String(n), "quiz", 0));
   for (const id of ["p1-lensquiz", "p1-contest", "p1-make", "p3-game"]) await applyMarks(id).catch(() => {});
@@ -349,15 +352,36 @@ async function computeScores() {
   toast(`${Object.keys(sc).length}명 점수 계산 완료`);
   drawRight();
 }
+// 2일차부터: 퀴즈 정답 1점, 활동 제출 1건당 1점
+async function computeScores2(get) {
+  const sc = {}; const add = (no, k, v) => { sc[no] = sc[no] || { quiz: 0, make: 0 }; sc[no][k] += v; };
+  S.nos.forEach((n) => add(String(n), "quiz", 0));
+  for (const [id, def] of Object.entries(ACT)) {
+    if (!RESPONDS(id)) continue;
+    (await get(id)).forEach((d) => {
+      if (def.type === "quiz") def.items.forEach((it) => { if (!it.poll && isCorrect(it, d.data?.[it.id])) add(d.no, "quiz", 1); });
+      else if (def.type === "answer") add(d.no, "make", Math.min(5, (d.data?.done || []).length));
+      else if (d.data) add(d.no, "make", 1);
+    });
+  }
+  const old = {}; (await getDocs(scoreCol())).forEach((d) => (old[d.id] = d.data()));
+  const b = writeBatch(db);
+  Object.entries(sc).forEach(([no, s]) => { const adj = old[no]?.adj || 0; b.set(scoreRef(no), { ...s, adj, total: s.quiz + s.make + adj, at: serverTimestamp() }); });
+  await b.commit();
+  toast(`${Object.keys(sc).length}명 점수 계산 완료`);
+  drawRight();
+}
 async function drawScoreTab(host) {
   host.append(el("div", { class: "ctrl" }, el("button", { class: "btn primary", onclick: () => computeScores().catch((e) => toast("실패: " + e.code)) }, "점수 다시 계산"), el("span", { class: "stat" }, "채점 결과를 모아 점수판에 반영")));
   const qs = await getDocs(scoreCol());
   const rows = qs.docs.map((d) => ({ no: d.id, ...d.data() })).sort((a, b) => b.total - a.total);
-  const t = el("table", { class: "rtable" }, el("tr", {}, ...["번호", "검색", "퀴즈", "팩트", "속임수", "급식(초)", "보정", "합계"].map((h) => el("th", {}, h))));
+  const cols = SESSION_ID === "day1" ? [["search", "검색"], ["quiz", "퀴즈"], ["fact", "팩트"], ["trick", "속임수"], ["lunch", "급식(초)"]] : [["quiz", "퀴즈"], ["make", "제출"]];
+  const sum = (r, a) => cols.filter(([k]) => k !== "lunch").reduce((x, [k]) => x + (r[k] || 0), 0) + a;
+  const t = el("table", { class: "rtable" }, el("tr", {}, ...["번호", ...cols.map((c) => c[1]), "보정", "합계"].map((h) => el("th", {}, h))));
   rows.forEach((r) => {
     const adj = el("input", { type: "text", value: String(r.adj || 0), style: "width:50px;padding:2px 4px" });
-    adj.onchange = async () => { const a = parseInt(adj.value, 10) || 0; await updateDoc(scoreRef(r.no), { adj: a, total: r.search + r.quiz + r.fact + r.trick + a }); drawRight(); };
-    t.appendChild(el("tr", {}, el("td", {}, who(r.no)), el("td", {}, r.search), el("td", {}, r.quiz), el("td", {}, r.fact), el("td", {}, r.trick), el("td", {}, r.lunch ?? "-"), el("td", {}, adj), el("td", {}, el("b", {}, r.total))));
+    adj.onchange = async () => { const a = parseInt(adj.value, 10) || 0; await updateDoc(scoreRef(r.no), { adj: a, total: sum(r, a) }); drawRight(); };
+    t.appendChild(el("tr", {}, el("td", {}, who(r.no)), ...cols.map(([k]) => el("td", {}, r[k] ?? "-")), el("td", {}, adj), el("td", {}, el("b", {}, r.total))));
   });
   host.appendChild(t);
 }
@@ -382,7 +406,7 @@ async function saveCodes(text) {
   for (let i = 0; i < refs.length; i += 400) {
     const b = writeBatch(db);
     refs.slice(i, i + 400).forEach(([op, ref, v]) => (op === "del" ? b.delete(ref) : b.set(ref, v)));
-    if (i === 0) b.set(doc(db, "roster", SESSION_ID), { nos });
+    if (i === 0) b.set(rosterRef(), { nos });
     await b.commit();
   }
   const dup = Object.values(map).filter((c) => c.length > 1).length;

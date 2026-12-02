@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>인사하는 고양이</title>
+<style>
+  /* ===== CSS: 색과 크기를 정하는 곳 ===== */
+
+  /* ① 배경색 */
+  body {
+    background-color: #FFF4D6;
+    text-align: center;
+    font-family: sans-serif;
+  }
+
+  /* ② 말풍선: 글자 크기(font-size), 글자 색(color), 말풍선 색(background-color) */
+  .bubble {
+    font-size: 40px;
+    color: #333333;
+    background-color: #FFFFFF;
+    display: inline-block;
+    padding: 16px 32px;
+    border: 4px solid #333333;
+    border-radius: 30px;
+  }
+
+  /* ③ 고양이 색칠하기: fill 뒤의 색 코드를 바꿔 보세요 */
+  .fur   { fill: #F4A340; }  /* 털 */
+  .belly { fill: #FFE7C2; }  /* 배와 입 주변 */
+  .ear   { fill: #FFB7B2; }  /* 귀 안쪽 */
+  .cheek { fill: #FF8A80; }  /* 볼 */
+  .eye   { fill: #2B2B2B; }  /* 눈 */
+  .ground { fill: #9CD67A; } /* 땅 */
+</style>
+</head>
+<body>
+
+  <!-- ===== HTML: 화면에 나오는 내용 ===== -->
+
+  <!-- ④ 고양이가 하는 말: 아래 글자를 바꿔 보세요 -->
+  <p class="bubble">안녕! 나는 귤냥이야 🍊</p>
+
+  <!-- ⑤ 고양이 그림 (svg) -->
+  <svg width="420" height="420" viewBox="0 0 420 420">
+    <ellipse class="ground" cx="210" cy="395" rx="170" ry="22"/>
+    <!-- 꼬리 -->
+    <path class="fur" d="M300 330 Q390 300 360 220 Q350 200 335 215 Q360 290 290 305 Z"/>
+    <!-- 몸 -->
+    <ellipse class="fur" cx="210" cy="320" rx="95" ry="80"/>
+    <ellipse class="belly" cx="210" cy="335" rx="55" ry="55"/>
+    <!-- 흔드는 손 -->
+    <ellipse class="fur" cx="95" cy="220" rx="26" ry="40" transform="rotate(-25 95 220)"/>
+    <!-- 발 -->
+    <ellipse class="fur" cx="165" cy="392" rx="30" ry="16"/>
+    <ellipse class="fur" cx="255" cy="392" rx="30" ry="16"/>
+    <!-- 귀 -->
+    <polygon class="fur" points="120,105 140,25 195,85"/>
+    <polygon class="fur" points="300,105 280,25 225,85"/>
+    <polygon class="ear" points="135,95 145,50 178,85"/>
+    <polygon class="ear" points="285,95 275,50 242,85"/>
+    <!-- 얼굴 -->
+    <circle class="fur" cx="210" cy="150" r="95"/>
+    <ellipse class="belly" cx="210" cy="190" rx="48" ry="34"/>
+    <!-- 눈 -->
+    <circle class="eye" cx="175" cy="140" r="12"/>
+    <circle class="eye" cx="245" cy="140" r="12"/>
+    <circle fill="#FFFFFF" cx="179" cy="136" r="4"/>
+    <circle fill="#FFFFFF" cx="249" cy="136" r="4"/>
+    <!-- 볼 -->
+    <circle class="cheek" cx="148" cy="175" r="13"/>
+    <circle class="cheek" cx="272" cy="175" r="13"/>
+    <!-- 코와 입 -->
+    <polygon fill="#E86A6A" points="202,172 218,172 210,182"/>
+    <path d="M210 182 Q200 196 190 188 M210 182 Q220 196 230 188" stroke="#2B2B2B" stroke-width="4" fill="none" stroke-linecap="round"/>
+  </svg>
+
+  <!-- ⑥ 한 줄 더 써 보기: <p>여기에 내 문장</p> -->
+
+</body>
+</html>

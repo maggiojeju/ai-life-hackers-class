@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>귤 따기 클리커</title>
+<style>
+  /* ===== CSS: 디자인 ===== */
+  body {
+    background-color: #FFF8E1;   /* ① 배경색 */
+    text-align: center;
+    font-family: sans-serif;
+  }
+  h1 { color: #E8742A; font-size: 48px; }   /* ② 제목 색과 크기 */
+  #score { font-size: 80px; font-weight: bold; color: #333333; }
+  button {
+    background-color: #FF9800;   /* ③ 버튼 색 */
+    color: white;
+    font-size: 32px;
+    padding: 20px 40px;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+  }
+  button:active { transform: scale(0.95); }
+  #msg { font-size: 28px; color: #2E7D32; height: 40px; }
+</style>
+</head>
+<body>
+
+  <!-- ===== HTML: 내용 ===== -->
+  <h1>귤 따기 클리커</h1>            <!-- ④ 게임 이름 -->
+  <p>버튼을 눌러 귤을 따요!</p>
+  <div id="score">0</div>
+  <p id="msg"></p>
+  <button onclick="pick()">🍊 귤 따기</button>   <!-- ⑤ 버튼 문구 -->
+
+  <script>
+    // ===== JavaScript: 동작 =====
+    let score = 0;
+    const PLUS = 1;        // ⑥ 한 번 누를 때 올라가는 점수
+    const GOAL = 10;       // ⑦ 목표 개수
+    const WIN = "귤 10개 달성! 귤 농부 인정 🎉";   // ⑧ 목표를 넘으면 나오는 말
+
+    function pick() {
+      score = score + PLUS;
+      document.getElementById("score").textContent = score;
+      if (score >= GOAL) {
+        document.getElementById("msg").textContent = WIN;
+      }
+    }
+  </script>
+
+</body>
+</html>

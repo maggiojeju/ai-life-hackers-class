@@ -1,4 +1,4 @@
-import { configured, db, anon, doc, onSnapshot, sessRef, respCol, assignRef, scoreCol, SESSION_ID } from "./fb.js";
+import { configured, db, anon, doc, onSnapshot, sessRef, respCol, assignRef, scoreCol, rosterRef, SESSION_ID } from "./fb.js";
 import { loadDeck, ACT, RESPONDS } from "./deck.js";
 import { SlideView } from "./slide-view.js";
 import { drawResults, drawScoreboard, drawParticipation } from "./results.js";
@@ -17,7 +17,7 @@ async function main() {
     if (bv && bv.t !== S.teacherMode) { S.teacherMode = bv.t; S.mode = bv.mode; }
     follow();
   });
-  onSnapshot(doc(db, "roster", SESSION_ID), (s) => { S.nos = s.exists() ? s.data().nos || [] : []; draw(); }, () => {});
+  onSnapshot(rosterRef(), (s) => { S.nos = s.exists() ? s.data().nos || [] : []; draw(); }, () => {});
   onSnapshot(scoreCol(), (qs) => { S.scores = qs.docs.map((d) => ({ no: d.id, ...d.data() })); draw(); }, () => {});
   document.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = () => { S.mode = b.dataset.mode; draw(); }));
   $("#fs").onclick = () => document.documentElement.requestFullscreen?.();

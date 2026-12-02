@@ -73,6 +73,7 @@ function choiceGroup(item, value, disabled, onChange) {
 
 function itemField(item, value, disabled) {
   const q = el("p", { class: "q" }, item.q);
+  if (item.img) q.prepend(el("img", { class: "qimg", src: item.img, alt: item.q }));
   if (item.kind === "radio" || item.kind === "check") {
     const g = choiceGroup(item, value, disabled);
     return { node: el("div", { class: "item" }, q, g.node), get: g.get, btns: g.btns };
@@ -436,7 +437,7 @@ R.link = (body, ctx, def) => {
     }, !!mine));
     if (def.gallery) {
       const g = el("div", { class: "gallery" });
-      body.append(el("p", { class: "q" }, "친구들의 인포그래픽"), g);
+      body.append(el("p", { class: "q" }, def.galleryTitle || "친구들의 인포그래픽"), g);
       unsub = onSnapshot(respCol(ctx.id), (qs) => {
         g.innerHTML = "";
         qs.docs.map((d) => d.data()).sort((a, b) => a.no - b.no).forEach((r) => {
@@ -450,30 +451,117 @@ R.link = (body, ctx, def) => {
 };
 
 // ---------- 이미지 올리기 + 갤러리 ----------
+// def.ref: 따라 그릴 기준 그림, def.text: 이미지와 함께 받을 글 한 칸 {q, ph, long}
 R.image = (body, ctx, def) => {
   let unsub = () => {};
+  if (def.ref) { const r = el("img", { class: "poster ref", src: def.ref, alt: def.refLabel || "기준 그림" }); r.onclick = () => r.classList.toggle("zoom"); body.append(el("p", { class: "q" }, def.refLabel || "기준 그림"), r); }
   if (def.links) body.appendChild(linkRow(def.links));
   loadMine(ctx).then((mine) => {
     let data = (mine && mine.data && mine.data.img) || null;
-    const prev = el("img", { class: "poster", alt: "내 인포그래픽 미리보기" });
+    const prev = el("img", { class: "poster", alt: "내 이미지 미리보기" });
     const inp = el("input", { type: "file", accept: "image/*", disabled: !ctx.open() });
     const paint = () => { prev.style.display = data ? "block" : "none"; if (data) prev.src = data; };
     inp.onchange = async () => { if (!inp.files[0]) return; data = await resizeImage(inp.files[0], 1600, 0.75); paint(); };
     paint();
     body.appendChild(el("div", { class: "item" }, el("p", { class: "q" }, def.label), inp, prev));
-    body.appendChild(footer(ctx, "이미지 올리기", async () => {
+    let txt = null;
+    if (def.text) {
+      txt = def.text.long ? el("textarea", { rows: 3, maxlength: 600, disabled: !ctx.open(), placeholder: def.text.ph || "" }) : el("input", { type: "text", maxlength: 200, disabled: !ctx.open(), placeholder: def.text.ph || "" });
+      txt.value = (mine && mine.data && mine.data.txt) || "";
+      body.appendChild(el("div", { class: "item" }, el("p", { class: "q" }, def.text.q), txt));
+    }
+    body.appendChild(footer(ctx, "올리기", async () => {
       if (!data) { toast("이미지 파일을 골라 주세요"); return false; }
-      await save(ctx, { img: data });
+      if (txt && !txt.value.trim()) { toast(def.text.q + " 칸도 채워 주세요"); return false; }
+      await save(ctx, txt ? { img: data, txt: txt.value.trim() } : { img: data });
     }, !!mine));
     if (def.gallery) {
       const g = el("div", { class: "pgallery" });
-      body.append(el("p", { class: "q" }, "친구들의 인포그래픽 (누르면 크게)"), g);
+      body.append(el("p", { class: "q" }, def.galleryTitle || "친구들의 이미지 (누르면 크게)"), g);
       unsub = onSnapshot(respCol(ctx.id), (qs) => {
         g.innerHTML = "";
-        qs.docs.map((d) => d.data()).filter((r) => r.data?.img && String(r.data.img).startsWith("data:image/")).sort((a, b) => a.no - b.no)
-          .forEach((r) => { const im = el("img", { src: r.data.img, alt: `${r.no}번 인포그래픽` }); im.onclick = () => im.classList.toggle("zoom"); g.appendChild(el("figure", {}, im, el("figcaption", {}, `${r.no}번`))); });
+        qs.docs.map((d) => d.data()).sort((a, b) => a.no - b.no).forEach((r) => g.appendChild(figNode(r)));
       });
     }
+  });
+  return () => unsub();
+};
+export function figNode(r) {
+  if (!String(r.data?.img || "").startsWith("data:image/")) return document.createTextNode("");
+  const im = el("img", { src: r.data.img, alt: `${r.no}번` });
+  im.onclick = () => im.classList.toggle("zoom");
+  return el("figure", {}, im, el("figcaption", {}, `${r.no}번`, r.data.txt ? el("span", { class: "ftxt" }, r.data.txt) : null));
+}
+
+// ---------- 글 여러 칸 (사례 정리, 계획) ----------
+R.form = (body, ctx, def) => {
+  let unsub = () => {};
+  const wait = el("p", { class: "muted" }, "불러오는 중…");
+  body.appendChild(wait);
+  loadMine(ctx).then((mine) => {
+    wait.remove();
+    const vals = (mine && mine.data) || {};
+    const fields = def.fields.map((f) => { const x = itemField({ ...f, kind: f.kind || "text" }, vals[f.id], !ctx.open()); body.appendChild(x.node); return [f, x]; });
+    body.appendChild(footer(ctx, "제출", async () => {
+      const data = {};
+      for (const [f, x] of fields) { const v = x.get(); if (v == null || v === "") { toast(`'${f.q}' 칸을 채워 주세요`); return false; } data[f.id] = v; }
+      await save(ctx, data);
+    }, !!mine));
+    if (def.wall) {
+      const w = el("div", { class: "fwall" });
+      body.append(el("p", { class: "q", style: "margin-top:16px" }, "친구들의 생각"), w);
+      unsub = onSnapshot(respCol(ctx.id), (qs) => {
+        w.innerHTML = "";
+        qs.docs.map((d) => d.data()).filter((r) => r.data && String(r.no) !== String(ctx.no)).sort((a, b) => a.no - b.no).forEach((r) => w.appendChild(formCard(def, r)));
+        if (!w.children.length) w.appendChild(el("p", { class: "muted" }, "아직 다른 친구의 글이 없어요."));
+      });
+    }
+  });
+  return () => unsub();
+};
+export function formCard(def, r) {
+  return el("div", { class: "fcard" }, el("b", {}, `${r.no}번`), ...def.fields.map((f) => {
+    let v = r.data[f.id]; if (v == null || v === "") return null;
+    if (f.kind === "radio") v = f.opts[v];
+    return el("p", {}, el("small", {}, f.q.split(/[:?(]/)[0].trim()), String(v));
+  }));
+}
+
+// ---------- 낱말 모으기 + 워드 클라우드 ----------
+export function splitWords(t, max) {
+  return [...new Set(String(t || "").split(/[,，、\n]+/).map((w) => w.trim().replace(/\s+/g, " ").slice(0, 20)).filter(Boolean))].slice(0, max || 8);
+}
+export function cloudNode(docs, big) {
+  const cnt = new Map();
+  docs.forEach((d) => (d.data?.words || []).forEach((w) => { const k = w.toLowerCase(); const c = cnt.get(k) || { w, n: 0 }; c.n++; cnt.set(k, c); }));
+  const arr = [...cnt.values()].sort((a, b) => b.n - a.n).slice(0, big ? 70 : 45);
+  const max = arr.length ? arr[0].n : 1;
+  const colors = ["#E8742A", "#1F2A44", "#3E7CB1", "#3E9B5C", "#B5487A", "#7A5AB5"];
+  const order = arr.map((x, i) => [x, i]).sort((a, b) => hash(a[0].w) - hash(b[0].w));
+  const box = el("div", { class: "cloud" + (big ? " big" : "") });
+  if (!arr.length) box.appendChild(el("p", { class: "muted" }, "아직 모인 낱말이 없어요."));
+  order.forEach(([x, i]) => {
+    const r = max > 1 ? (x.n - 1) / (max - 1) : 0.4;
+    const px = Math.round((big ? 22 : 15) + r * (big ? 58 : 30));
+    box.appendChild(el("span", { style: `font-size:${px}px;color:${colors[i % colors.length]};font-weight:${r > 0.5 ? 900 : 700}`, title: `${x.n}명` }, x.w));
+  });
+  return box;
+}
+R.words = (body, ctx, def) => {
+  let unsub = () => {};
+  loadMine(ctx).then((mine) => {
+    const ta = el("textarea", { rows: 3, maxlength: 300, disabled: !ctx.open(), placeholder: def.ph || "" });
+    ta.value = ((mine && mine.data && mine.data.words) || []).join(", ");
+    body.append(el("div", { class: "item" }, el("p", { class: "q" }, def.q), ta));
+    body.appendChild(footer(ctx, "제출", async () => {
+      const words = splitWords(ta.value, def.max);
+      if (!words.length) { toast("낱말을 하나 이상 적어 주세요"); return false; }
+      ta.value = words.join(", ");
+      await save(ctx, { words });
+    }, !!mine));
+    const host = el("div", {});
+    body.append(el("p", { class: "q", style: "margin-top:14px" }, "우리 반 워드 클라우드"), host);
+    unsub = onSnapshot(respCol(ctx.id), (qs) => { host.innerHTML = ""; host.appendChild(cloudNode(qs.docs.map((d) => d.data()))); });
   });
   return () => unsub();
 };
@@ -547,7 +635,10 @@ function linkRow(links) {
 }
 R.links = (body, ctx, def) => { body.appendChild(linkRow(def.links)); };
 R.copy = (body, ctx, def) => {
-  const text = ctx.slide.pre || "";
   const links = (def && def.links) || [["Gemini 열기", "https://gemini.google.com"]];
-  body.append(el("pre", { class: "copybox" }, text), el("div", { class: "foot" }, el("button", { class: "btn primary", onclick: () => copyText(text) }, "복사하기"), ...links.map(([t, u]) => el("a", { class: "btn ghost", href: u, target: "_blank", rel: "noopener" }, t + " ↗"))));
+  let text = (def && def.text) || ctx.slide.pre || "";
+  const box = el("pre", { class: "copybox" + (def && def.file ? " tall" : "") }, def && def.file ? "불러오는 중…" : text);
+  const btn = el("button", { class: "btn primary", onclick: () => copyText(text) }, def && def.file ? "코드 전체 복사" : "복사하기");
+  body.append(box, el("div", { class: "foot" }, btn, ...links.map(([t, u]) => el("a", { class: "btn ghost", href: u, target: "_blank", rel: "noopener" }, t + " ↗"))));
+  if (def && def.file) fetch(def.file).then((r) => r.text()).then((t) => { text = t; box.textContent = t; }).catch(() => { box.textContent = "코드를 불러오지 못했어요. 새로고침해 주세요."; });
 };
