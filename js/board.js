@@ -1,6 +1,7 @@
 import { configured, db, anon, doc, onSnapshot, sessRef, respCol, assignRef, scoreCol, rosterRef, SESSION_ID } from "./fb.js";
 import { loadDeck, ACT, RESPONDS } from "./deck.js";
 import { SlideView } from "./slide-view.js";
+import { daySwitch } from "./dayswitch.js";
 import { drawResults, drawScoreboard, drawParticipation } from "./results.js";
 import { $, el } from "./ui.js";
 
@@ -10,6 +11,7 @@ async function main() {
   if (!configured) { document.body.appendChild(el("p", { style: "padding:40px" }, "Firebase 설정 전입니다.")); return; }
   const [deck] = await Promise.all([loadDeck(), anon()]);
   S.deck = deck;
+  $("#bpos").after(daySwitch());
   S.sv = new SlideView($("#bslide"));
   onSnapshot(sessRef(), (s) => {
     S.sess = s.exists() ? s.data() : { current: 0 };

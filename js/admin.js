@@ -2,6 +2,7 @@ import { configured, auth, db, googleLogin, signOut, onAuthStateChanged, doc, ge
   sessRef, respCol, respRef, secretCol, secretRef, assignRef, scoreCol, scoreRef, rosterRef, SESSION_ID } from "./fb.js";
 import { loadDeck, ACT, TECH, RESPONDS } from "./deck.js";
 import { SlideView } from "./slide-view.js";
+import { daySwitch } from "./dayswitch.js";
 import { drawResults } from "./results.js";
 import { el, $, toast, safeUrl, looseMatch, isCorrect, ringAssign, seededShuffle, nameOnlyKey } from "./ui.js";
 
@@ -35,6 +36,7 @@ async function main() {
 }
 
 function start() {
+  $("#curinfo").after(daySwitch());
   S.sv = new SlideView($("#preview"));
   getDoc(sessRef()).then((s) => { if (!s.exists()) setDoc(sessRef(), { current: 0, closed: {}, reveal: {}, phase: {} }); });
   onSnapshot(sessRef(), (s) => {
