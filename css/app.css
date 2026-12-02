@@ -181,3 +181,8 @@ body.admin{background:#F2EFE8}
 .cloud{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:center;padding:14px;background:#fff;border:1px solid var(--line);border-radius:14px;line-height:1.15}
 .cloud.big{gap:10px 26px;padding:28px;min-height:50vh}
 .dayswitch{width:auto;margin:0 10px;padding:4px 8px;border-radius:8px;font-weight:700;font-size:14px}
+.rbox{background:#FFF7EF;border:1px solid var(--orange-soft);border-radius:12px;padding:10px 12px;margin:8px 0 12px}
+.rsum{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.rline{border-top:1px dashed var(--line);padding:6px 0 2px}.rline p{margin:2px 0;font-size:14px}.rline small{color:var(--muted);font-weight:700}
+.rcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;display:flex;flex-direction:column;gap:6px}
+.choices.emo .choice{font-size:22px;padding:4px 10px;min-width:0}

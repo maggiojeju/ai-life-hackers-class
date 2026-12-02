@@ -608,6 +608,73 @@ R.answer = (body, ctx, def) => {
   return () => { u1(); u2(); };
 };
 
+// ---------- 친구 웹앱 리뷰 ----------
+// 내 리뷰는 내 응답 문서 data.r[친구번호] = {e:[이모지], good, fix} 에 모입니다.
+export function reviewsFor(docs, no) {
+  return docs.map((d) => ({ by: String(d.no), ...((d.data?.r || {})[String(no)] || {}) })).filter((x) => x.by !== String(no) && (x.e?.length || x.good || x.fix));
+}
+export function reviewSummary(def, list) {
+  const cnt = {}; list.forEach((x) => (x.e || []).forEach((e) => (cnt[e] = (cnt[e] || 0) + 1)));
+  return el("div", { class: "rsum" }, ...def.emojis.filter((e) => cnt[e]).map((e) => el("span", { class: "chip" }, `${e} ${cnt[e]}`)));
+}
+R.review = (body, ctx, def) => {
+  let links = {}, docs = [], mine = null, picks = null;
+  const recv = el("div", { class: "rbox" }), list = el("div", {});
+  body.append(el("p", { class: "muted" }, "친구 웹앱을 열어 써 보고, 반응을 고르고 한 줄씩 남겨요. 리뷰가 적은 웹앱부터 배정돼요."), recv, list);
+  const card = (n) => {
+    const cur = (mine && mine[n]) || {};
+    const done = !!(cur.e?.length || cur.good || cur.fix);
+    const g = choiceGroup({ kind: "check", opts: def.emojis }, (cur.e || []).map((e) => def.emojis.indexOf(e)).filter((i) => i >= 0), !ctx.open());
+    g.node.classList.add("emo");
+    const good = el("input", { type: "text", maxlength: 120, disabled: !ctx.open(), placeholder: "👍 좋은 점 (예: 버튼이 커서 쓰기 쉬워)" });
+    const fix = el("input", { type: "text", maxlength: 120, disabled: !ctx.open(), placeholder: "🔧 고치면 좋을 점 (예: 휴대폰에서 글자가 잘려)" });
+    good.value = cur.good || ""; fix.value = cur.fix || "";
+    const st = el("span", { class: done ? "good" : "muted" }, done ? "리뷰함 ✓" : "");
+    const btn = el("button", { class: "btn primary", disabled: !ctx.open() }, done ? "고쳐서 다시 남기기" : "리뷰 남기기");
+    btn.onclick = async () => {
+      const e = g.get().map((i) => def.emojis[i]);
+      if (!e.length && !good.value.trim()) { toast("반응을 고르거나 좋은 점을 적어 주세요"); return; }
+      btn.disabled = true;
+      try {
+        mine = { ...(mine || {}), [n]: { e, good: good.value.trim(), fix: fix.value.trim() } };
+        await save(ctx, { r: mine }); toast("리뷰를 남겼어요!"); st.textContent = "리뷰함 ✓"; st.className = "good"; btn.textContent = "고쳐서 다시 남기기";
+      } catch (err) { toast(errMsg(err)); } finally { btn.disabled = !ctx.open(); }
+    };
+    return el("div", { class: "rcard" }, el("div", { class: "foot" }, el("b", {}, `${n}번 친구의 웹앱`), el("span", { class: "muted" }, `리뷰 ${reviewsFor(docs, n).length}개`),
+      el("a", { class: "btn", href: links[n], target: "_blank", rel: "noopener" }, "웹앱 열기 ↗"), st), g.node, good, fix, el("div", { class: "foot" }, btn));
+  };
+  const paintRecv = () => {
+    recv.innerHTML = "";
+    if (!links[String(ctx.no)]) { recv.appendChild(el("p", { class: "muted" }, "내 웹앱 링크를 실습 10에서 제출하면 친구들의 리뷰가 여기에 모여요.")); return; }
+    const got = reviewsFor(docs, ctx.no);
+    recv.append(el("p", { class: "q" }, `💌 내 웹앱이 받은 리뷰 ${got.length}개`), reviewSummary(def, got),
+      ...got.map((x) => el("div", { class: "rline" }, el("small", {}, `${x.by}번 ${(x.e || []).join("")}`), x.good ? el("p", {}, "👍 " + x.good) : null, x.fix ? el("p", {}, "🔧 " + x.fix) : null)));
+  };
+  const paint = () => {
+    paintRecv();
+    if (mine === null) return;
+    const cands = Object.keys(links).filter((n) => n !== String(ctx.no));
+    const cnt = (n) => reviewsFor(docs, n).length;
+    picks = picks || [];
+    cands.filter((n) => mine[n] && !picks.includes(n)).forEach((n) => picks.push(n));
+    const fresh = cands.filter((n) => !picks.includes(n)).sort((a, b) => cnt(a) - cnt(b) || hash(ctx.no + a) - hash(ctx.no + b));
+    while (picks.filter((n) => !mine[n]).length < def.count && picks.length < cands.length && fresh.length) picks.push(fresh.shift());
+    if (list.contains(document.activeElement)) return;
+    list.innerHTML = "";
+    if (!cands.length) { list.appendChild(el("p", { class: "muted" }, "아직 제출된 친구 웹앱이 없어요.")); return; }
+    picks.filter((n) => links[n]).forEach((n) => list.appendChild(card(n)));
+    const rest = cands.filter((n) => !picks.includes(n)).sort((a, b) => cnt(a) - cnt(b) || Number(a) - Number(b));
+    if (rest.length) {
+      list.appendChild(el("p", { class: "q", style: "margin-top:14px" }, `📋 다른 친구 웹앱 (${rest.length}개 · 리뷰가 적은 순) · 눌러서 리뷰 칸 열기`));
+      rest.forEach((n) => { const b = el("button", { class: "btn" }, `${n}번 웹앱 (리뷰 ${cnt(n)})`); b.onclick = () => { picks.push(n); paint(); }; list.appendChild(b); });
+    }
+  };
+  loadMine(ctx).then((m) => { mine = (m && m.data && m.data.r) || {}; paint(); });
+  const u1 = onSnapshot(respCol(def.from), (qs) => { links = {}; qs.forEach((d) => { const u = safeUrl(d.data().data?.url); if (u) links[d.id] = u; }); paint(); });
+  const u2 = onSnapshot(respCol(ctx.id), (qs) => { docs = qs.docs.map((d) => d.data()); paint(); });
+  return () => { u1(); u2(); };
+};
+
 // ---------- 게임 ----------
 R.game = (body, ctx) => {
   const rec = el("p", { class: "good" }, "");

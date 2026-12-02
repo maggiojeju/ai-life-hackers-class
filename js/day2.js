@@ -84,9 +84,9 @@ export const ACT2 = {
     ]
   },
   "v-make": {
-    type: "image", title: "실습 5 · 똑같이 그려 보기", ref: "assets/day2/target-robot.jpg", refLabel: "목표 그림",
+    type: "image", title: "실습 5 · 똑같이 그려 보기", ref: "assets/day2/target-topdown.jpg", refLabel: "목표 그림",
     label: "Gemini로 만든 내 그림", gallery: true, galleryTitle: "친구들의 그림과 프롬프트",
-    text: { q: "내가 쓴 프롬프트", ph: "예: 3D 클레이 스타일, 노란 후드티를 입은 작은 로봇, 전신 샷, 아이 레벨, 비 온 뒤 밤 골목, 네온 라이트…", long: true },
+    text: { q: "내가 쓴 프롬프트", ph: "예: 픽셀 아트, 탑다운(버즈아이) 시점, 밤 골목 한가운데 서 있는 노란 후드티 로봇…", long: true },
     links: [["Gemini 열기", "https://gemini.google.com"]]
   },
   "w-guess": {
@@ -134,5 +134,9 @@ export const ACT2 = {
     match: /^https:\/\/(gemini\.google\.com\/share|g\.co\/gemini\/share|share\.gemini\.google)\//, gallery: true, galleryTitle: "친구들의 웹앱 써 보기"
   },
   "m-save": { type: "vote", title: "새로고침해 봤나요?", q: "내 웹앱에 무언가 입력하고 새로고침했더니…", opts: ["입력한 게 그대로 있었다", "사라졌다", "입력하는 칸이 없다"] },
+  "m-review": {
+    type: "review", title: "친구 웹앱 리뷰하고 반응 남기기", from: "m-share", count: 3,
+    emojis: ["👍", "😍", "🤩", "💡", "😂", "🔧"]
+  },
   "kahoot": { type: "links", title: "카훗", links: [["kahoot.it 열기", "https://kahoot.it"]] }
 };
