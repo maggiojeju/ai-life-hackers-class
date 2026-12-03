@@ -1,7 +1,7 @@
 // 대시보드와 관리 화면이 함께 쓰는 실시간 결과 그리기
 import { el, safeUrl, isCorrect } from "./ui.js";
 import { ACT, TECH, DATACARDS } from "./deck.js";
-import { drawBars, postNode, dataCardNode, figNode, figList, formCard, cloudNode, reviewsFor, reviewSummary, codeGallery } from "./activities.js";
+import { drawBars, postNode, dataCardNode, figNode, figList, formCard, cloudNode, reviewsFor, reviewSummary, codeGallery, linkGallery } from "./activities.js";
 import { SESSION_ID } from "./config.js";
 
 export const CATS = SESSION_ID === "day1" ? [
@@ -73,7 +73,7 @@ export function drawResults(host, id, docs, ctx) {
       });
     }
   } else if (T === "link") {
-    host.appendChild(el("div", { class: "gallery" }, ...docs.filter((d) => safeUrl(d.data?.url)).sort((a, b) => a.no - b.no).map((d) => el("a", { class: "gcard", href: safeUrl(d.data.url), target: "_blank", rel: "noopener" }, `${d.no}번`, el("small", {}, "열기 ↗")))));
+    host.appendChild(el("div", { class: "gallery" }, ...linkGallery(docs)));
   } else if (T === "image") {
     host.appendChild(el("div", { class: "pgallery" }, ...figList(docs)));
   } else if (T === "form") {

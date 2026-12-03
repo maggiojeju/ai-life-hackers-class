@@ -218,3 +218,5 @@ body.admin{background:#F2EFE8}
 .vnav{width:56px;border:0;border-radius:12px;background:rgba(255,255,255,.15);color:#fff;font-size:26px;cursor:pointer}
 .vnav:hover{background:rgba(255,255,255,.3)}
 .pgallery img{cursor:zoom-in}
+.appcard{width:280px}.appcard .foot{flex-wrap:wrap;gap:6px}
+.gallery{align-items:flex-start}

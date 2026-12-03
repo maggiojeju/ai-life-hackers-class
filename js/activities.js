@@ -429,26 +429,61 @@ R.link = (body, ctx, def) => {
     const inp = el("input", { type: "url", maxlength: 600, disabled: !ctx.open(), placeholder: def.label });
     inp.value = (mine && mine.data && mine.data.url) || "";
     body.appendChild(el("div", { class: "item" }, el("p", { class: "q" }, def.label), inp));
-    body.appendChild(footer(ctx, "링크 제출", async () => {
-      const u = safeUrl(inp.value);
-      if (!u) { toast("https://로 시작하는 링크를 붙여 넣어 주세요"); return false; }
-      if (def.match && !def.match.test(u) && !confirm("보통 쓰는 링크 모양과 달라요. 그래도 제출할까요?")) return false;
-      await save(ctx, { url: u });
+    let ta = null;
+    if (def.allowCode) {
+      ta = el("textarea", { class: "codeed", rows: 8, spellcheck: "false", maxlength: 200000, disabled: !ctx.open(), placeholder: "<!DOCTYPE html> … 로 시작하는 코드를 통째로 붙여 넣으세요" });
+      ta.value = (mine && mine.data && mine.data.code) || "";
+      const pv = el("button", { class: "btn ghost", type: "button" }, "👀 내 코드 웹페이지로 열어 보기");
+      pv.onclick = () => { if (ta.value.trim()) openCodeTab(ta.value, "내 웹앱"); else toast("코드를 먼저 붙여 넣어 주세요"); };
+      body.appendChild(el("div", { class: "item" }, el("p", { class: "q" }, def.codeLabel || "또는 코드 붙여 넣기 (Canvas 오른쪽 위 ‘코드’ 보기 → 전체 복사)"), ta, el("div", { class: "foot" }, pv)));
+    }
+    body.appendChild(footer(ctx, def.allowCode ? "제출" : "링크 제출", async () => {
+      const raw = inp.value.trim();
+      const u = safeUrl(raw);
+      const code = ta ? ta.value.trim() : "";
+      if (code.length > 200000) { toast("코드가 너무 길어요"); return false; }
+      if (!u && !code) { toast(ta ? "링크나 코드 중 하나는 넣어 주세요" : "https://로 시작하는 링크를 붙여 넣어 주세요"); return false; }
+      if (raw && !u) { toast("링크는 https://로 시작해야 해요"); return false; }
+      if (u && def.match && !def.match.test(u) && !confirm("보통 쓰는 링크 모양과 달라요. 그래도 제출할까요?")) return false;
+      const data = {}; if (u) data.url = u; if (code) data.code = code;
+      await save(ctx, data);
     }, !!mine));
     if (def.gallery) {
       const g = el("div", { class: "gallery" });
       body.append(el("p", { class: "q" }, def.galleryTitle || "친구들의 인포그래픽"), g);
+      let sig = null;
       unsub = onSnapshot(respCol(ctx.id), (qs) => {
+        const ds = qs.docs.map((d) => d.data()); const s2 = sigOf(ds) + ds.map((r) => r.data?.url || "").join(); if (s2 === sig) return; sig = s2;
         g.innerHTML = "";
-        qs.docs.map((d) => d.data()).sort((a, b) => a.no - b.no).forEach((r) => {
-          const u = safeUrl(r.data?.url); if (!u) return;
-          g.appendChild(el("a", { class: "gcard", href: u, target: "_blank", rel: "noopener" }, `${r.no}번`, el("small", {}, "열기 ↗")));
-        });
+        linkGallery(ds).forEach((n) => g.appendChild(n));
       });
     }
   });
   return () => unsub();
 };
+// 링크 또는 코드로 낸 친구 작품 카드
+export function appOpenBtns(r, list, idx) {
+  const out = [];
+  const u = safeUrl(r.data?.url);
+  if (typeof r.data?.code === "string" && r.data.code) {
+    out.push(el("button", { class: "btn", type: "button", onclick: () => openCodeTab(r.data.code, `${r.no}번 친구 웹앱`) }, "웹페이지로 열기 ↗"));
+    if (list) out.push(el("button", { class: "btn ghost", type: "button", onclick: () => openViewer(list, idx) }, "🔍 크게 보기"));
+  }
+  if (u) out.push(el("a", { class: "btn" + (out.length ? " ghost" : ""), href: u, target: "_blank", rel: "noopener" }, out.length ? "공유 링크 ↗" : "웹앱 열기 ↗"));
+  return out;
+}
+export function linkGallery(docs) {
+  const all = docs.filter((r) => safeUrl(r.data?.url) || r.data?.code).sort((a, b) => a.no - b.no);
+  const codes = all.filter((r) => typeof r.data?.code === "string" && r.data.code);
+  return all.map((r) => {
+    if (!codes.includes(r)) return el("a", { class: "gcard", href: safeUrl(r.data.url), target: "_blank", rel: "noopener" }, `${r.no}번`, el("small", {}, "열기 ↗"));
+    const k = codes.indexOf(r);
+    const f = codeFrame(r.data.code, "cthumbf"); f.tabIndex = -1;
+    const thumb = el("button", { class: "cthumb", type: "button", title: "눌러서 크게 보기" }, f, el("span", { class: "chint" }, "🔍 크게 보기"));
+    thumb.onclick = () => openViewer(codes, k);
+    return el("figure", { class: "cfig appcard" }, thumb, el("figcaption", {}, `${r.no}번`), el("div", { class: "foot" }, ...appOpenBtns(r, codes, k)));
+  });
+}
 
 // ---------- 이미지 올리기 + 갤러리 ----------
 // def.ref: 따라 그릴 기준 그림, def.text: 이미지와 함께 받을 글 한 칸 {q, ph, long}
@@ -647,7 +682,7 @@ R.review = (body, ctx, def) => {
       } catch (err) { toast(errMsg(err)); } finally { btn.disabled = !ctx.open(); }
     };
     return el("div", { class: "rcard" }, el("div", { class: "foot" }, el("b", {}, `${n}번 친구의 웹앱`), el("span", { class: "muted" }, `리뷰 ${reviewsFor(docs, n).length}개`),
-      el("a", { class: "btn", href: links[n], target: "_blank", rel: "noopener" }, "웹앱 열기 ↗"), st), g.node, good, fix, el("div", { class: "foot" }, btn));
+      ...appOpenBtns({ no: n, data: links[n] }, [{ no: n, data: links[n] }], 0), st), g.node, good, fix, el("div", { class: "foot" }, btn));
   };
   const paintRecv = () => {
     recv.innerHTML = "";
@@ -676,15 +711,24 @@ R.review = (body, ctx, def) => {
     }
   };
   loadMine(ctx).then((m) => { mine = (m && m.data && m.data.r) || {}; paint(); });
-  const u1 = onSnapshot(respCol(def.from), (qs) => { links = {}; qs.forEach((d) => { const u = safeUrl(d.data().data?.url); if (u) links[d.id] = u; }); paint(); });
+  const u1 = onSnapshot(respCol(def.from), (qs) => { links = {}; qs.forEach((d) => { const v = d.data().data || {}; const u = safeUrl(v.url); const c = typeof v.code === "string" && v.code ? v.code : ""; if (u || c) links[d.id] = { url: u || "", code: c }; }); paint(); });
   const u2 = onSnapshot(respCol(ctx.id), (qs) => { docs = qs.docs.map((d) => d.data()); paint(); });
   return () => { u1(); u2(); };
 };
 
 // ---------- 웹앱 안에서 바로 HTML 고치기 ----------
 // 학생이 쓴 코드는 항상 sandbox iframe(스크립트만 허용, 같은 출처 아님)에서만 실행합니다.
+const SANDBOX = "allow-scripts allow-forms allow-modals allow-pointer-lock";
+// 새 탭으로 열기: 바깥 페이지는 스크립트 없는 껍데기, 학생 코드는 그 안의 sandbox iframe에서만 실행됩니다.
+export function openCodeTab(code, title) {
+  const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  const html = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title || "친구 웹앱")}</title><style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%;display:block}</style><iframe sandbox="${SANDBOX}" srcdoc="${esc(code)}"></iframe>`;
+  const u = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+  window.open(u, "_blank", "noopener");
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
 export function codeFrame(code, cls) {
-  const f = el("iframe", { class: cls || "cframe", sandbox: "allow-scripts", title: "미리보기" });
+  const f = el("iframe", { class: cls || "cframe", sandbox: SANDBOX, title: "미리보기" });
   f.srcdoc = code || "";
   return f;
 }

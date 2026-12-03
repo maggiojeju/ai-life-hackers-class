@@ -141,7 +141,7 @@ export const ACT2 = {
   "n-share": { type: "image", title: "실습 8 · 인포그래픽 올리기", label: "NotebookLM에서 다운로드한 인포그래픽 이미지", gallery: true, galleryTitle: "친구들의 인포그래픽 (누르면 크게)" },
   "m-canvas": { type: "copy", title: "실습 9 · 웹앱 프롬프트 틀 복사", links: [["Gemini 열기", "https://gemini.google.com"]] },
   "m-share": {
-    type: "link", title: "실습 10 · 내 웹앱 공유 링크 제출", label: "Gemini 공유 링크 (https://gemini.google.com/share/... 또는 g.co/gemini/share/...)",
+    type: "link", title: "실습 10 · 내 웹앱 제출 (링크 또는 코드)", label: "Gemini 공유 링크 (https://gemini.google.com/share/... 또는 g.co/gemini/share/...)", allowCode: true,
     match: /^https:\/\/(gemini\.google\.com\/share|g\.co\/gemini\/share|share\.gemini\.google)\//, gallery: true, galleryTitle: "친구들의 웹앱 써 보기"
   },
   "m-save": { type: "vote", title: "새로고침해 봤나요?", q: "내 웹앱에 무언가 입력하고 새로고침했더니…", opts: ["입력한 게 그대로 있었다", "사라졌다", "입력하는 칸이 없다"] },

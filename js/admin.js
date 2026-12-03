@@ -4,6 +4,7 @@ import { loadDeck, ACT, TECH, RESPONDS } from "./deck.js";
 import { SlideView } from "./slide-view.js";
 import { daySwitch } from "./dayswitch.js";
 import { drawResults } from "./results.js";
+import { appOpenBtns } from "./activities.js";
 import { el, $, toast, safeUrl, looseMatch, isCorrect, ringAssign, seededShuffle, nameOnlyKey } from "./ui.js";
 
 // 자동 채점 기본 키워드 (쉼표로 여러 개). 관리 화면에서 바꾸면 비밀 문서에 저장됩니다.
@@ -301,10 +302,10 @@ function drawResp(host) {
         el("div", { class: "stat" }, "🔒 " + (sec.tech || []).map((i) => TECH[i]).join(", ") + (sec.phrase ? ` · "${sec.phrase}"` : ""))];
     } else if (def.type === "hunt") {
       cell = Object.entries(v).map(([tno, g]) => el("div", {}, `${tno}번 글 → ${(g.tech || []).map((i) => TECH[i].slice(0, 1)).join("")} ${g.phrase ? `"${g.phrase}"` : ""} `, "기법", markBtn(id, d, tno, "tech"), " 문구", markBtn(id, d, tno, "phrase")));
-    } else if (def.type === "link") cell = link(v.url, v.url);
+    } else if (def.type === "link") cell = el("div", {}, v.url ? link(v.url, v.url) : null, ...(v.code ? appOpenBtns({ no: d.no, data: v }) : []));
     else if (def.type === "image") cell = el("div", {}, v.img ? el("img", { src: v.img, style: "max-height:240px" }) : null, v.txt ? el("p", {}, v.txt) : null);
     else if (def.type === "form") cell = def.fields.map((f) => el("div", {}, el("span", { class: "stat" }, f.q.split(/[:?(]/)[0].trim() + ": "), String(f.kind === "radio" ? f.opts[v[f.id]] ?? "" : v[f.id] ?? "")));
-    else if (def.type === "code") cell = v.code ? el("div", {}, el("iframe", { sandbox: "allow-scripts", srcdoc: v.code, style: "width:360px;height:240px;border:1px solid #ddd;border-radius:8px;background:#fff" }), v.txt ? el("p", {}, v.txt) : null) : null;
+    else if (def.type === "code") cell = v.code ? el("div", {}, el("iframe", { sandbox: "allow-scripts allow-forms allow-modals", srcdoc: v.code, style: "width:360px;height:240px;border:1px solid #ddd;border-radius:8px;background:#fff" }), v.txt ? el("p", {}, v.txt) : null) : null;
     else if (def.type === "review") cell = Object.entries(v.r || {}).map(([n, x]) => el("div", {}, el("b", {}, `→ ${n}번 `), (x.e || []).join(""), x.good ? ` 👍 ${x.good}` : "", x.fix ? ` 🔧 ${x.fix}` : ""));
     else if (def.type === "words") cell = (v.words || []).join(", ");
     else if (def.type === "answer") cell = "응답한 설문: " + (v.done || []).join(", ");
