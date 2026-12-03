@@ -161,7 +161,7 @@ export const ACT3 = {
   },
   "x2-prompt": {
     type: "keyprompt", title: "실습 2 · 기상청 날씨로 준비물 알림 웹앱", text: P_WEATHER, keyLabel: "기상청 단기예보 인증키 (Decoding)",
-    links: [["Gemini 열기", "https://gemini.google.com"], ["공공데이터포털", "https://www.data.go.kr"]],
+    links: [["날씨 웹앱 예시 열기", "https://share.gemini.google/o5jYDNzhgpoN"], ["Gemini 열기", "https://gemini.google.com"], ["공공데이터포털", "https://www.data.go.kr"]],
     note: "기상청 서버가 Canvas에서 막히면 앱이 알아서 Open-Meteo로 바꿔요. 화면 아래 '데이터 출처'를 확인해 보세요."
   },
   "x3-prompt": {
