@@ -478,18 +478,24 @@ R.image = (body, ctx, def) => {
     if (def.gallery) {
       const g = el("div", { class: "pgallery" });
       body.append(el("p", { class: "q" }, def.galleryTitle || "친구들의 이미지 (누르면 크게)"), g);
+      let sig = null;
       unsub = onSnapshot(respCol(ctx.id), (qs) => {
+        const ds = qs.docs.map((d) => d.data()); const s2 = sigOf(ds); if (s2 === sig) return; sig = s2;
         g.innerHTML = "";
-        qs.docs.map((d) => d.data()).sort((a, b) => a.no - b.no).forEach((r) => g.appendChild(figNode(r)));
+        figList(ds).forEach((n) => g.appendChild(n));
       });
     }
   });
   return () => unsub();
 };
-export function figNode(r) {
+export function figList(docs) {
+  const list = docs.filter((r) => String(r.data?.img || "").startsWith("data:image/")).sort((a, b) => a.no - b.no);
+  return list.map((r, k) => figNode(r, list, k));
+}
+export function figNode(r, list, idx) {
   if (!String(r.data?.img || "").startsWith("data:image/")) return document.createTextNode("");
   const im = el("img", { src: r.data.img, alt: `${r.no}번` });
-  im.onclick = () => im.classList.toggle("zoom");
+  im.onclick = () => list ? openViewer(list, idx) : im.classList.toggle("zoom");
   return el("figure", {}, im, el("figcaption", {}, `${r.no}번`, r.data.txt ? el("span", { class: "ftxt" }, r.data.txt) : null));
 }
 
@@ -682,19 +688,56 @@ export function codeFrame(code, cls) {
   f.srcdoc = code || "";
   return f;
 }
-function codeCard(r, big) {
-  const f = codeFrame(r.data.code, big ? "cframe big" : "cframe small");
-  const box = el("figure", { class: "cfig" }, f, el("figcaption", {}, `${r.no}번`, r.data.txt ? el("span", { class: "ftxt" }, r.data.txt) : null));
-  return box;
+// ---------- 친구 결과물 크게 보기 (이전/다음 넘기기) ----------
+// list: [{no, data:{code|img, txt}}]. 코드는 sandbox iframe에서만 실행합니다.
+export function openViewer(list, i) {
+  if (!list.length) return;
+  document.querySelector(".viewer")?.remove();
+  const title = el("b", {}), txt = el("span", { class: "vtxt" }), stage = el("div", { class: "vstage" });
+  const prev = el("button", { class: "vnav", type: "button", title: "이전 (←)" }, "◀");
+  const next = el("button", { class: "vnav", type: "button", title: "다음 (→)" }, "▶");
+  const close = el("button", { class: "btn ghost", type: "button" }, "✕ 닫기");
+  const reload = el("button", { class: "btn ghost", type: "button" }, "↻ 다시 실행");
+  const box = el("div", { class: "viewer" }, el("div", { class: "vbar" }, title, txt, reload, close), el("div", { class: "vmain" }, prev, stage, next));
+  const show = () => {
+    i = (i + list.length) % list.length;
+    const r = list[i];
+    title.textContent = `${r.no}번 친구 (${i + 1}/${list.length})`;
+    txt.textContent = r.data.txt || "";
+    stage.innerHTML = "";
+    if (typeof r.data.code === "string") { stage.appendChild(codeFrame(r.data.code, "cframe vframe")); reload.style.display = ""; }
+    else { stage.appendChild(el("img", { src: r.data.img, alt: `${r.no}번` })); reload.style.display = "none"; }
+  };
+  const key = (e) => { if (e.key === "Escape") done(); else if (e.key === "ArrowLeft") { i--; show(); } else if (e.key === "ArrowRight") { i++; show(); } };
+  const done = () => { box.remove(); document.removeEventListener("keydown", key); };
+  prev.onclick = () => { i--; show(); }; next.onclick = () => { i++; show(); };
+  close.onclick = done; reload.onclick = show;
+  box.onclick = (e) => { if (e.target === box) done(); };
+  document.addEventListener("keydown", key);
+  document.body.appendChild(box);
+  show();
+}
+function codeCard(list, idx, big) {
+  const r = list[idx];
+  const f = codeFrame(r.data.code, "cthumbf");
+  f.tabIndex = -1;
+  const thumb = el("button", { class: "cthumb" + (big ? " big" : ""), type: "button", title: "눌러서 크게 보기" }, f, el("span", { class: "chint" }, "🔍 눌러서 크게 보기"));
+  thumb.onclick = () => openViewer(list, idx);
+  return el("figure", { class: "cfig" }, thumb, el("figcaption", {}, `${r.no}번`, r.data.txt ? el("span", { class: "ftxt" }, r.data.txt) : null));
 }
 export function codeGallery(docs, big) {
-  return el("div", { class: "cgallery" + (big ? " big" : "") }, ...docs.filter((r) => typeof r.data?.code === "string").sort((a, b) => a.no - b.no).map((r) => codeCard(r, big)));
+  const list = docs.filter((r) => typeof r.data?.code === "string").sort((a, b) => a.no - b.no);
+  if (!list.length) return el("p", { class: "muted" }, "아직 제출한 친구가 없어요.");
+  return el("div", { class: "cgallery" + (big ? " big" : "") }, ...list.map((r, k) => codeCard(list, k, big)));
 }
+// 같은 내용이면 다시 그리지 않아서 보던 화면이 깜빡이지 않게 합니다.
+function sigOf(docs) { return docs.map((r) => `${r.no}:${r.at?.seconds ?? r.at ?? ""}:${(r.data?.code || r.data?.img || "").length}`).sort().join("|"); }
 R.code = (body, ctx, def) => {
   if (def.from) {
     const g = el("div", {});
     body.append(el("p", { class: "muted" }, "친구들이 제출한 화면이에요. 직접 눌러 볼 수도 있어요."), g);
-    return onSnapshot(respCol(def.from), (qs) => { g.innerHTML = ""; g.appendChild(codeGallery(qs.docs.map((d) => d.data()))); });
+    let sig = null;
+    return onSnapshot(respCol(def.from), (qs) => { const ds = qs.docs.map((d) => d.data()); const s2 = sigOf(ds); if (s2 === sig) return; sig = s2; g.innerHTML = ""; g.appendChild(codeGallery(ds)); });
   }
   let unsub = () => {};
   const key = `alh-code-${ctx.id}`;
@@ -731,8 +774,9 @@ R.code = (body, ctx, def) => {
     }, !!mine));
     if (def.gallery) {
       const g = el("div", {});
-      body.append(el("p", { class: "q", style: "margin-top:14px" }, def.galleryTitle || "친구들의 화면"), g);
-      unsub = onSnapshot(respCol(ctx.id), (qs) => { g.innerHTML = ""; g.appendChild(codeGallery(qs.docs.map((d) => d.data()).filter((r) => String(r.no) !== String(ctx.no)))); });
+      body.append(el("p", { class: "q", style: "margin-top:14px" }, (def.galleryTitle || "친구들의 화면") + " · 누르면 크게, ◀ ▶로 넘겨 보기"), g);
+      let sig = null;
+      unsub = onSnapshot(respCol(ctx.id), (qs) => { const ds = qs.docs.map((d) => d.data()).filter((r) => String(r.no) !== String(ctx.no)); const s2 = sigOf(ds); if (s2 === sig) return; sig = s2; g.innerHTML = ""; g.appendChild(codeGallery(ds)); });
     }
   });
   return () => { unsub(); clearTimeout(timer); };
