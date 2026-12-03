@@ -742,15 +742,17 @@ export function openViewer(list, i) {
   const next = el("button", { class: "vnav", type: "button", title: "다음 (→)" }, "▶");
   const close = el("button", { class: "btn ghost", type: "button" }, "✕ 닫기");
   const reload = el("button", { class: "btn ghost", type: "button" }, "↻ 다시 실행");
-  const box = el("div", { class: "viewer" }, el("div", { class: "vbar" }, title, txt, reload, close), el("div", { class: "vmain" }, prev, stage, next));
+  const tab = el("button", { class: "btn ghost", type: "button" }, "새 탭에서 웹페이지로 ↗");
+  tab.onclick = () => openCodeTab(list[i].data.code, `${list[i].no}번 친구`);
+  const box = el("div", { class: "viewer" }, el("div", { class: "vbar" }, title, txt, tab, reload, close), el("div", { class: "vmain" }, prev, stage, next));
   const show = () => {
     i = (i + list.length) % list.length;
     const r = list[i];
     title.textContent = `${r.no}번 친구 (${i + 1}/${list.length})`;
     txt.textContent = r.data.txt || "";
     stage.innerHTML = "";
-    if (typeof r.data.code === "string") { stage.appendChild(codeFrame(r.data.code, "cframe vframe")); reload.style.display = ""; }
-    else { stage.appendChild(el("img", { src: r.data.img, alt: `${r.no}번` })); reload.style.display = "none"; }
+    if (typeof r.data.code === "string") { stage.appendChild(codeFrame(r.data.code, "cframe vframe")); reload.style.display = tab.style.display = ""; }
+    else { stage.appendChild(el("img", { src: r.data.img, alt: `${r.no}번` })); reload.style.display = tab.style.display = "none"; }
   };
   const key = (e) => { if (e.key === "Escape") done(); else if (e.key === "ArrowLeft") { i--; show(); } else if (e.key === "ArrowRight") { i++; show(); } };
   const done = () => { box.remove(); document.removeEventListener("keydown", key); };
