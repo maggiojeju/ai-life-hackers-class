@@ -1,0 +1,64 @@
+{
+ "title": "AI 라이프 해커스 3일차 슬라이드",
+ "order": [
+  "cover",
+  "webapp",
+  "today",
+  "r-words",
+  "y-apps",
+  "y-check",
+  "y-miss",
+  "goal",
+  "api-what",
+  "api-flow",
+  "api-json",
+  "case-meal",
+  "x1-neis",
+  "x1-key",
+  "x1-prompt",
+  "api-quiz",
+  "x2-prompt",
+  "x3-why",
+  "x3-prompt",
+  "x3-share",
+  "db-flow",
+  "db-why",
+  "db-kinds",
+  "host",
+  "as-what",
+  "db-quiz",
+  "x4-prompt",
+  "x4-deploy",
+  "x4-share",
+  "x5-save",
+  "flow",
+  "x5-share",
+  "review",
+  "debug",
+  "redeploy",
+  "pitch",
+  "pitch-nlm",
+  "postsurvey",
+  "kahoot",
+  "awards",
+  "end"
+ ],
+ "sections": {
+  "s0": {
+   "description": "1교시 · 시작과 복습 (약 40분): 입장, 오늘 활동 목록, 활동 1 워드 클라우드 4분, 어제 웹앱·리뷰 5분, 저장 확인 투표, 아쉬운 점 세 가지, 오늘의 목표",
+   "start": "cover"
+  },
+  "s1": {
+   "description": "2교시 · 받아오기, API와 공공데이터 (약 45분): API 개념·데이터 흐름·JSON 10분, 급식 사례, 실습 1 NEIS 15분, 퀴즈 4분, 실습 2 기상청 10분, 실습 3 공공데이터 파일 15분",
+   "start": "api-what"
+  },
+  "s2": {
+   "description": "3교시 · 저장하기, DB와 Apps Script (약 45분): DB·저장의 힘·DB 종류·웹호스팅·Apps Script 12분, 퀴즈 4분, 실습 4 상담 예약 앱 25분",
+   "start": "db-flow"
+  },
+  "s3": {
+   "description": "4교시 · 완성·리뷰·발표 (약 45분, 빠듯함): 실습 5 업그레이드 25분, 활동 2 데이터 흐름 7분, 제출·리뷰 10분, 디버깅·새 버전 배포 10분, 발표, 사후 설문 5분, 카훗 12분, 성실상",
+   "start": "x5-save"
+  }
+ }
+}

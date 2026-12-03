@@ -1,0 +1,18 @@
+<section id="api-flow">
+<p class="eyebrow">데이터 흐름 · 급식 웹앱의 경우</p>
+<h2 style="margin-bottom:28px">버튼 하나 누르면 무슨 일이 일어날까?</h2>
+<div class="flow" style="margin-bottom:26px">
+<div class="fbox"><p class="ico">🙋</p><h3>① 입력</h3><p class="ct">학교 이름<br>오늘 날짜</p></div>
+<div class="arr">→</div>
+<div class="fbox"><p class="ico">💻</p><h3>② 내 웹앱</h3><p class="ct">요청 주소를<br>만들어 보냄</p></div>
+<div class="arr">→<small>요청</small></div>
+<div class="fbox blue"><p class="ico">🏛️</p><h3>③ NEIS 서버</h3><p class="ct">급식 데이터를<br>찾아서</p></div>
+<div class="arr">→<small>응답</small></div>
+<div class="fbox"><p class="ico">📦</p><h3>④ JSON</h3><p class="ct">메뉴, 칼로리,<br>알레르기 번호</p></div>
+<div class="arr">→</div>
+<div class="fbox hi"><p class="ico">🍱</p><h3>⑤ 화면</h3><p class="ct">오늘의<br>급식 카드</p></div>
+</div>
+<pre class="code" style="font-size:22px">https://open.neis.go.kr/hub/<b>mealServiceDietInfo</b>?KEY=<b>인증키</b>&amp;Type=json
+  &amp;ATPT_OFCDC_SC_CODE=<b>T10</b>(제주교육청)&amp;SD_SCHUL_CODE=<b>학교코드</b>&amp;MLSV_YMD=<b>20261204</b></pre>
+<aside>요청 주소는 "어떤 데이터(API 이름) + 회원증(KEY) + 조건(교육청, 학교, 날짜)"으로 이루어져 있습니다. 주소창에 직접 넣어도 결과가 보입니다. 이 흐름의 마지막에 '저장'이 붙으면 데이터베이스가 됩니다(3교시).</aside>
+</section>

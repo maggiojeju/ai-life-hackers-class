@@ -1,7 +1,7 @@
 // 학생 화면의 활동 패널. 슬라이드마다 ACT 정의에 맞는 입력 화면을 그립니다.
 import { el, toast, safeUrl, resizeImage, copyText, isCorrect, hash, nameOnlyKey } from "./ui.js";
-import { ACT, TECH, DATACARDS } from "./deck.js";
-import { db, doc, getDoc, setDoc, onSnapshot, serverTimestamp, respRef, respCol, secretRef, assignRef } from "./fb.js";
+import { ACT, ALL_ACTS, NO_RESP, TECH, DATACARDS } from "./deck.js";
+import { db, doc, getDoc, getDocs, setDoc, onSnapshot, serverTimestamp, respRef, respCol, respColAt, secretRef, assignRef } from "./fb.js";
 
 const R = {};
 
@@ -152,7 +152,7 @@ R.extsurvey = (body, ctx, def) => {
   name.onkeydown = (e) => { if (e.key === "Enter") show(); };
   body.append(
     el("div", { class: "item" }, el("p", { class: "q" }, "1. 이름을 넣고 내 학생 코드 찾기 → 복사"), el("div", { class: "foot" }, name, find), out),
-    el("div", { class: "item" }, el("p", { class: "q" }, "2. 사전 설문 열기 → 코드 붙여 넣기 → 답하기"), el("div", {}, el("a", { class: "btn primary", href: def.url, target: "_blank", rel: "noopener" }, "사전 설문 열기 ↗")))
+    el("div", { class: "item" }, el("p", { class: "q" }, `2. ${def.word || "사전 설문"} 열기 → 코드 붙여 넣기 → 답하기`), el("div", {}, el("a", { class: "btn primary", href: def.url, target: "_blank", rel: "noopener" }, `${def.word || "사전 설문"} 열기 ↗`)))
   );
   loadMine(ctx).then((mine) => {
     body.appendChild(el("div", { class: "item" }, el("p", { class: "q" }, "3. 설문을 다 냈으면 눌러 주세요")));
@@ -434,8 +434,10 @@ R.link = (body, ctx, def) => {
       ta = el("textarea", { class: "codeed", rows: 8, spellcheck: "false", maxlength: 200000, disabled: !ctx.open(), placeholder: "<!DOCTYPE html> … 로 시작하는 코드를 통째로 붙여 넣으세요" });
       ta.value = (mine && mine.data && mine.data.code) || "";
       const pv = el("button", { class: "btn ghost", type: "button" }, "👀 내 코드 웹페이지로 열어 보기");
+      const up = el("input", { type: "file", accept: ".html,.htm,text/html", disabled: !ctx.open(), style: "max-width:260px" });
+      up.onchange = async () => { const f = up.files[0]; if (!f) return; if (f.size > 200000) { toast("파일이 너무 커요 (200KB까지)"); return; } ta.value = await f.text(); toast("HTML 파일을 불러왔어요. 제출을 눌러 주세요"); };
       pv.onclick = () => { if (ta.value.trim()) openCodeTab(ta.value, "내 웹앱"); else toast("코드를 먼저 붙여 넣어 주세요"); };
-      body.appendChild(el("div", { class: "item" }, el("p", { class: "q" }, def.codeLabel || "또는 코드 붙여 넣기 (Canvas 오른쪽 위 ‘코드’ 보기 → 전체 복사)"), ta, el("div", { class: "foot" }, pv)));
+      body.appendChild(el("div", { class: "item" }, el("p", { class: "q" }, def.codeLabel || "또는 코드 붙여 넣기 (Canvas 오른쪽 위 ‘코드’ 보기 → 전체 복사)"), ta, el("div", { class: "foot" }, pv, el("span", { class: "muted" }, "또는 HTML 파일 올리기"), up)));
     }
     body.appendChild(footer(ctx, def.allowCode ? "제출" : "링크 제출", async () => {
       const raw = inp.value.trim();
@@ -545,7 +547,7 @@ R.form = (body, ctx, def) => {
     const fields = def.fields.map((f) => { const x = itemField({ ...f, kind: f.kind || "text" }, vals[f.id], !ctx.open()); body.appendChild(x.node); return [f, x]; });
     body.appendChild(footer(ctx, "제출", async () => {
       const data = {};
-      for (const [f, x] of fields) { const v = x.get(); if (v == null || v === "") { toast(`'${f.q}' 칸을 채워 주세요`); return false; } data[f.id] = v; }
+      for (const [f, x] of fields) { const v = x.get(); if ((v == null || v === "") && !f.optional) { toast(`'${f.q}' 칸을 채워 주세요`); return false; } if (v != null && v !== "") data[f.id] = v; }
       await save(ctx, data);
     }, !!mine));
     if (def.wall) {
@@ -751,7 +753,8 @@ export function openViewer(list, i) {
     title.textContent = `${r.no}번 친구 (${i + 1}/${list.length})`;
     txt.textContent = r.data.txt || "";
     stage.innerHTML = "";
-    if (typeof r.data.code === "string") { stage.appendChild(codeFrame(r.data.code, "cframe vframe")); reload.style.display = tab.style.display = ""; }
+    if (r.render) { stage.appendChild(r.render()); reload.style.display = tab.style.display = "none"; }
+    else if (typeof r.data.code === "string") { stage.appendChild(codeFrame(r.data.code, "cframe vframe")); reload.style.display = tab.style.display = ""; }
     else { stage.appendChild(el("img", { src: r.data.img, alt: `${r.no}번` })); reload.style.display = tab.style.display = "none"; }
   };
   const key = (e) => { if (e.key === "Escape") done(); else if (e.key === "ArrowLeft") { i--; show(); } else if (e.key === "ArrowRight") { i++; show(); } };
@@ -855,10 +858,179 @@ function linkRow(links) {
 }
 R.links = (body, ctx, def) => { body.appendChild(linkRow(def.links)); };
 R.copy = (body, ctx, def) => {
+  if (def && def.texts) {
+    // 여러 프롬프트를 골라 복사 (예: A안·B안)
+    def.texts.forEach(([label, t], i) => body.appendChild(el("details", { class: "nlm", open: i === 0 }, el("summary", {}, label), el("pre", { class: "copybox" }, t),
+      el("div", { class: "foot" }, el("button", { class: "btn primary", onclick: () => copyText(t) }, "복사하기")))));
+    if (def.links) body.appendChild(linkRow(def.links));
+    return;
+  }
   const links = (def && def.links) || [["Gemini 열기", "https://gemini.google.com"]];
   let text = (def && def.text) || ctx.slide.pre || "";
   const box = el("pre", { class: "copybox" + (def && def.file ? " tall" : "") }, def && def.file ? "불러오는 중…" : text);
   const btn = el("button", { class: "btn primary", onclick: () => copyText(text) }, def && def.file ? "코드 전체 복사" : "복사하기");
   body.append(box, el("div", { class: "foot" }, btn, ...links.map(([t, u]) => el("a", { class: "btn ghost", href: u, target: "_blank", rel: "noopener" }, t + " ↗"))));
   if (def && def.file) fetch(def.file).then((r) => r.text()).then((t) => { text = t; box.textContent = t; }).catch(() => { box.textContent = "코드를 불러오지 못했어요. 새로고침해 주세요."; });
+};
+
+
+// =================== 3일차 ===================
+
+// ---------- 어제 만든 웹앱 다시 보기 (다른 일차의 제출물 + 리뷰) ----------
+// def.fromDay, def.from(링크 제출 활동), def.reviews(리뷰 활동)
+async function loadShowcase(def) {
+  const [a, b] = await Promise.all([getDocs(respColAt(def.fromDay, def.from)), def.reviews ? getDocs(respColAt(def.fromDay, def.reviews)) : Promise.resolve({ docs: [] })]);
+  return { apps: a.docs.map((d) => d.data()).filter((r) => r.data && (safeUrl(r.data.url) || r.data.code)), revs: b.docs.map((d) => d.data()) };
+}
+export function showcaseNode(def, apps, revs, me, big) {
+  const emo = (ACT2REVIEW(def) || {}).emojis || ["👍", "😍", "🤩", "💡", "😂", "🔧"];
+  const codes = apps.filter((r) => typeof r.data.code === "string" && r.data.code);
+  const sorted = apps.slice().sort((x, y) => (String(y.no) === String(me)) - (String(x.no) === String(me)) || x.no - y.no);
+  return el("div", { class: "fwall" + (big ? " big" : "") }, ...sorted.map((r) => {
+    const got = reviewsFor(revs, r.no);
+    const k = codes.indexOf(r);
+    return el("div", { class: "fcard scard" + (String(r.no) === String(me) ? " mine" : "") },
+      el("b", {}, String(r.no) === String(me) ? `내 웹앱 (${r.no}번)` : `${r.no}번 웹앱`), el("small", {}, `리뷰 ${got.length}개`),
+      el("div", { class: "foot" }, ...appOpenBtns(r, k >= 0 ? codes : null, k)),
+      reviewSummary({ emojis: emo }, got),
+      ...got.slice(0, big ? 3 : 2).map((x) => el("p", {}, x.good ? "👍 " + x.good : "", x.fix ? el("span", { class: "muted" }, " 🔧 " + x.fix) : null)));
+  }));
+}
+function ACT2REVIEW(def) { return ALL_ACTS[def.fromDay] && ALL_ACTS[def.fromDay][def.reviews]; }
+R.showcase = (body, ctx, def) => {
+  const wait = el("p", { class: "muted" }, "어제 웹앱을 불러오는 중…");
+  body.append(el("p", { class: "muted" }, def.text || ""), wait);
+  loadShowcase(def).then(({ apps, revs }) => {
+    wait.remove();
+    if (!apps.length) { body.appendChild(el("p", { class: "muted" }, "어제 제출된 웹앱이 없어요.")); return; }
+    body.appendChild(showcaseNode(def, apps, revs, ctx.no));
+  }).catch(() => { wait.textContent = "불러오지 못했어요. 새로고침해 주세요."; });
+};
+
+// ---------- 인증키 공개형 프롬프트 ----------
+// def.text: 프롬프트 (def.slot 자리에 키가 들어감). 선생님이 관리 화면에서 키를 공개하면 나타납니다.
+R.keyprompt = (body, ctx, def) => {
+  const slot = def.slot || "여기에_인증키_붙여넣기";
+  const key = ctx.keyVal ? ctx.keyVal() : "";
+  const ta = el("textarea", { class: "codeed", rows: 14, spellcheck: "false" });
+  let draft = null; const sk = `alh-kp-${ctx.id}`;
+  try { draft = localStorage.getItem(sk); } catch {}
+  ta.value = draft || def.text || ctx.slide.pre || "";
+  ta.oninput = () => { try { localStorage.setItem(sk, ta.value); } catch {} };
+  const kbox = key
+    ? el("div", { class: "keybox open" }, el("span", {}, "🔑 인증키"), el("code", {}, key),
+        el("button", { class: "btn", type: "button", onclick: () => copyText(key) }, "키 복사"),
+        el("button", { class: "btn primary", type: "button", onclick: () => {
+          if (!ta.value.includes(slot)) { toast("프롬프트에서 '" + slot + "' 자리를 찾지 못했어요. 직접 붙여 넣어 주세요"); return; }
+          ta.value = ta.value.split(slot).join(key); ta.oninput(); toast("프롬프트에 키를 넣었어요!");
+        } }, "프롬프트에 키 넣기"))
+    : el("div", { class: "keybox" }, el("span", {}, "🔒 인증키"), el("code", {}, "선생님이 공개하면 여기에 나타나요"));
+  const reset = el("button", { class: "btn ghost", type: "button", onclick: () => { if (confirm("고친 내용을 지우고 처음 프롬프트로 돌릴까요?")) { ta.value = def.text || ctx.slide.pre || ""; ta.oninput(); } } }, "↺ 처음 프롬프트로");
+  body.append(kbox, el("p", { class: "q" }, def.label || "① 프롬프트를 읽어 보고 ② 키를 넣고 ③ 디자인 부분을 내 마음대로 고쳐요"), ta,
+    el("div", { class: "foot" }, el("button", { class: "btn primary", type: "button", onclick: () => copyText(ta.value) }, "프롬프트 복사"), reset,
+      ...(def.links || [["Gemini 열기", "https://gemini.google.com"]]).map(([t, u]) => el("a", { class: "btn ghost", href: u, target: "_blank", rel: "noopener" }, t + " ↗"))));
+  if (def.note) body.appendChild(el("p", { class: "muted" }, def.note));
+};
+
+// ---------- 발표 자료 만들기 ----------
+const PITCH_F = [
+  ["name", "웹앱 이름", "예: 우리 학교 오늘"],
+  ["intent", "기획 의도 (어떤 문제를, 누구를 위해)", "예: 급식과 시간표를 따로 찾기 귀찮은 우리 반 친구들을 위해", true],
+  ["flow", "데이터 흐름 (입력 → 받아오는 데이터 → 저장 → 보여 주는 것)", "예: 학교 이름 입력 → NEIS API로 급식 → 시트에 좋아요 저장 → 인기 메뉴 순위", true],
+  ["review", "리뷰를 반영해 고친 부분", "예: '글씨가 작다'는 리뷰를 보고 메뉴 글씨를 키웠다", true],
+  ["next", "나중에 더 고치고 싶은 부분", "예: 알레르기 알림을 휴대폰으로 받기", true],
+  ["feel", "만들면서 느낀 점", "예: 데이터를 연결하니 진짜 쓰는 앱이 된 느낌", true]
+];
+export function pitchCard(no, d, big) {
+  const blk = (k, t) => el("div", { class: "pk-" + k }, el("p", { class: "pl" }, t), el("p", { class: "pt" }, d[k] || "…"));
+  return el("div", { class: "pitch" + (big ? " big" : "") },
+    el("div", { class: "phead" }, el("span", { class: "pno" }, `${no}번`), el("h2", {}, d.name || "내 웹앱 이름"), safeUrl(d.url) ? el("a", { href: safeUrl(d.url), target: "_blank", rel: "noopener" }, "웹앱 열기 ↗") : null),
+    el("div", { class: "pgrid" }, blk("intent", "🎯 기획 의도"), blk("flow", "🔄 데이터 흐름"), blk("review", "💬 리뷰 반영"), blk("next", "🔧 다음에 고칠 점"), blk("feel", "💡 느낀 점")));
+}
+function pitchSource(no, d) {
+  return `# ${d.name || "내 웹앱"} 발표 자료 (${no}번)\n\n## 기획 의도\n${d.intent || ""}\n\n## 데이터 흐름\n${d.flow || ""}\n\n## 리뷰를 반영해 고친 부분\n${d.review || ""}\n\n## 나중에 고치고 싶은 부분\n${d.next || ""}\n\n## 만들면서 느낀 점\n${d.feel || ""}\n`;
+}
+function pitchPrompt(d) {
+  return `업로드한 소스로 중학생이 1분 동안 발표할 인포그래픽을 만들어 줘.\n- 제목: ${d.name || "내 웹앱"}\n- 다섯 칸: 기획 의도 → 데이터 흐름 → 리뷰 반영 → 다음에 고칠 점 → 느낀 점\n- 데이터 흐름은 화살표 그림(입력 → 받아오는 데이터 → 저장 → 보여 주는 것)으로\n- 글은 짧게, 칸마다 그림 아이콘 하나\n- 소스에 없는 내용, 사람 이름, 개인정보는 넣지 마\n- 밝고 귀여운 색, 세로 방향, 한국어`;
+}
+R.pitch = (body, ctx, def) => {
+  const wait = el("p", { class: "muted" }, "불러오는 중…");
+  body.appendChild(wait);
+  Promise.all([loadMine(ctx), def.flowFrom ? getDoc(respRef(def.flowFrom, ctx.no)).then((s) => (s.exists() ? s.data() : null)).catch(() => null) : null,
+    def.linkFrom ? getDoc(respRef(def.linkFrom, ctx.no)).then((s) => (s.exists() ? s.data() : null)).catch(() => null) : null]).then(([mine, flow, link]) => {
+    wait.remove();
+    const d = Object.assign({}, (mine && mine.data) || {});
+    const fd = (flow && flow.data) || {};
+    if (!d.flow && (fd.input || fd.ext || fd.save)) d.flow = [fd.input, fd.ext, fd.save, fd.use].filter(Boolean).join(" → ");
+    if (!d.url && link && link.data && safeUrl(link.data.url)) d.url = link.data.url;
+    const prev = el("div", { class: "pwrap" });
+    const paint = () => { prev.innerHTML = ""; prev.appendChild(pitchCard(ctx.no, d)); };
+    const inputs = PITCH_F.map(([k, q, ph, long]) => {
+      const i = long ? el("textarea", { rows: 2, maxlength: 400, disabled: !ctx.open(), placeholder: ph }) : el("input", { type: "text", maxlength: 60, disabled: !ctx.open(), placeholder: ph });
+      i.value = d[k] || ""; i.oninput = () => { d[k] = i.value; paint(); };
+      return el("div", { class: "item" }, el("p", { class: "q" }, q), i);
+    });
+    const url = el("input", { type: "url", maxlength: 600, disabled: !ctx.open(), placeholder: "웹앱 링크 (실습 5에 낸 링크가 있으면 자동으로 들어가요)" });
+    url.value = d.url || ""; url.oninput = () => { d.url = url.value.trim(); paint(); };
+    paint();
+    body.append(el("p", { class: "q" }, "👀 내 발표 슬라이드 미리보기 (칸을 고치면 바로 바뀌어요)"), prev, ...inputs, el("div", { class: "item" }, el("p", { class: "q" }, "웹앱 링크 (선택)"), url));
+    body.appendChild(footer(ctx, "발표 자료 저장", async () => {
+      const data = {}; for (const [k] of PITCH_F) if ((d[k] || "").trim()) data[k] = d[k].trim().slice(0, 400);
+      if (!data.name || !data.intent) { toast("웹앱 이름과 기획 의도는 꼭 채워 주세요"); return false; }
+      const u = safeUrl(d.url || ""); if (u) data.url = u;
+      await save(ctx, data);
+    }, !!mine));
+    const src = el("details", { class: "nlm" }, el("summary", {}, "📒 (선택) NotebookLM 인포그래픽으로 만들기"),
+      el("ol", { class: "muted" }, el("li", {}, "아래 '소스 복사' → NotebookLM 새 노트북 → 소스 추가 → 복사한 텍스트 붙여 넣기"), el("li", {}, "스튜디오 → 인포그래픽 → 맞춤설정에 '프롬프트 복사' 내용 붙여 넣기"), el("li", {}, "만든 인포그래픽을 다운로드해서 다음 슬라이드에 올리기")),
+      el("div", { class: "foot" }, el("button", { class: "btn primary", type: "button", onclick: () => copyText(pitchSource(ctx.no, d)) }, "소스 복사"),
+        el("button", { class: "btn", type: "button", onclick: () => copyText(pitchPrompt(d)) }, "인포그래픽 프롬프트 복사"),
+        el("a", { class: "btn ghost", href: "https://notebooklm.google.com", target: "_blank", rel: "noopener" }, "NotebookLM 열기 ↗")));
+    body.appendChild(src);
+  });
+};
+export function pitchGallery(docs) {
+  const list = docs.filter((r) => r.data && r.data.name).sort((a, b) => a.no - b.no);
+  if (!list.length) return el("p", { class: "muted" }, "아직 저장한 발표 자료가 없어요.");
+  const vl = list.map((r) => ({ no: r.no, data: { txt: r.data.name }, render: () => pitchCard(r.no, r.data, true) }));
+  return el("div", { class: "pgal" }, ...list.map((r, k) => { const c = el("button", { class: "pthumb", type: "button", title: "눌러서 크게 보기" }, pitchCard(r.no, r.data)); c.onclick = () => openViewer(vl, k); return c; }));
+}
+
+// ---------- 3일 성실상 ----------
+// 일차별 응답 활동마다 제출하면 1점, 리뷰·친구 설문 응답은 한 건에 1점 (각 활동 최대 5점)
+let _awards = null;
+export function computeAwards() {
+  if (_awards) return _awards;
+  _awards = (async () => {
+    const tot = {};
+    const add = (no, day, v) => { if (!/^\d+$/.test(String(no))) return; const t = (tot[no] = tot[no] || { no: String(no), total: 0, day1: 0, day2: 0, day3: 0 }); t.total += v; t[day] += v; };
+    for (const [day, acts] of Object.entries(ALL_ACTS)) {
+      const ids = Object.keys(acts).filter((id) => !NO_RESP.includes(acts[id].type));
+      const snaps = await Promise.all(ids.map((id) => getDocs(respColAt(day, id)).catch(() => ({ docs: [] }))));
+      snaps.forEach((qs, i) => {
+        const def = acts[ids[i]];
+        qs.docs.forEach((s) => {
+          const r = s.data(); const no = r.no || s.id;
+          if (def.type === "review") add(no, day, Math.min(5, Object.keys((r.data && r.data.r) || {}).length));
+          else if (def.type === "answer") add(no, day, Math.min(5, ((r.data && r.data.done) || []).length));
+          else if (def.type === "makequiz" && r.solve) add(no, day, 1 + Math.min(4, Object.keys(r.solve).length));
+          else if (r.data) add(no, day, 1);
+        });
+      });
+    }
+    return Object.values(tot).sort((a, b) => b.total - a.total || a.no - b.no);
+  })();
+  setTimeout(() => (_awards = null), 60000);
+  return _awards;
+}
+export function awardsNode(rows, count) {
+  if (!rows.length) return el("p", { class: "muted" }, "아직 기록이 없어요.");
+  const cut = rows[Math.min(count, rows.length) - 1].total;
+  const win = rows.filter((r) => r.total >= cut);
+  const medal = (i) => ["🥇", "🥈", "🥉"][i] || "🏅";
+  return el("div", { class: "awards" }, ...win.map((r, i) => el("div", { class: "award" }, el("span", { class: "md" }, medal(win.findIndex((x) => x.total === r.total))), el("b", {}, `${r.no}번`),
+    el("span", {}, `${r.total}점`), el("small", {}, `1일차 ${r.day1} · 2일차 ${r.day2} · 3일차 ${r.day3}`))));
+}
+// 학생 화면에서는 집계하지 않습니다(데이터 읽기 횟수 절약). 큰 화면에 공개됩니다.
+R.awards = (body, ctx) => {
+  body.appendChild(el("p", { class: "muted center" }, ctx.revealed() ? "🏆 큰 화면에서 수상자를 확인해요! 3일 동안 정말 수고했어요." : "🥁 선생님이 곧 발표해요. 큰 화면을 봐 주세요!"));
 };

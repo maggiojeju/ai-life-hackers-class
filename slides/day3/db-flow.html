@@ -1,0 +1,18 @@
+<section id="db-flow">
+<p class="eyebrow">데이터 흐름의 마지막 칸</p>
+<h2 style="margin-bottom:26px">받아온 데이터 + 사용자의 반응을 <span style="color:var(--orange)">저장</span>하면</h2>
+<div class="flow" style="margin-bottom:26px">
+<div class="fbox"><p class="ico">🙋</p><h3>입력</h3><p class="ct">"이 메뉴 좋아요!"</p></div>
+<div class="arr">→</div>
+<div class="fbox"><p class="ico">💻</p><h3>내 웹앱</h3><p class="ct">급식은 API로<br>받아 와 있음</p></div>
+<div class="arr">→<small>저장</small></div>
+<div class="fbox blue"><p class="ico">🗂️</p><h3>데이터베이스</h3><p class="ct">한 줄씩<br>차곡차곡</p></div>
+<div class="arr">→<small>불러오기</small></div>
+<div class="fbox hi"><p class="ico">🏆</p><h3>기록으로 서비스</h3><p class="ct">우리 반<br>인기 메뉴 순위</p></div>
+</div>
+<div class="grid2" style="gap:24px">
+<div class="card" style="padding:24px 32px"><h3 style="font-size:32px">📒 내 수첩 = 브라우저 저장</h3><p class="ct">나만 보고, 다른 컴퓨터에선 없음</p></div>
+<div class="card hi" style="padding:24px 32px"><h3 style="font-size:32px">🗂️ 반 공용 기록장 = 데이터베이스</h3><p class="ct">모두가 쓰고, 모두가 꺼내 봄</p></div>
+</div>
+<aside>데이터베이스(DB)는 여러 사람의 기록을 한곳에 모아 두고 언제든 다시 꺼내 쓰는 표입니다. 사례 웹앱이 학교·반을 기억한 것은 '내 수첩(localStorage)'이고, 반 전체의 좋아요를 모아 순위를 내려면 '공용 기록장(DB)'이 필요합니다.</aside>
+</section>

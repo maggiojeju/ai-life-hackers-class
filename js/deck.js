@@ -13,6 +13,7 @@ const MAKE_TYPES = ["렌즈", "사이트", "파일 형식", "정확한 문구", 
 
 import { SESSION_ID } from "./config.js";
 import { ACT2 } from "./day2.js";
+import { ACT3 } from "./day3.js";
 
 const ACT1 = {
 
@@ -120,10 +121,14 @@ const ACT1 = {
   }
 };
 
-export const ACT = SESSION_ID === "day1" ? ACT1 : ACT2;
+export const ALL_ACTS = { day1: ACT1, day2: ACT2, day3: ACT3 };
+export const ACT = ALL_ACTS[SESSION_ID] || ACT3;
 
 // 응답을 받는 활동 (열기/닫기 대상)
-export const RESPONDS = (id) => ACT[id] && !["links", "copy", "datacards"].includes(ACT[id].type);
+export const NO_RESP = ["links", "copy", "datacards", "showcase", "keyprompt", "awards"];
+export const RESPONDS = (id) => ACT[id] && !NO_RESP.includes(ACT[id].type);
+// 응답은 없어도 대시보드에 결과 화면을 띄우는 활동
+export const SHOWS = (id) => RESPONDS(id) || (ACT[id] && ["showcase", "awards"].includes(ACT[id].type));
 
 export const DATACARDS = [
   {

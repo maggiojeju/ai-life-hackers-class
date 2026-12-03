@@ -9,9 +9,9 @@ export const firebaseConfig = {
   appId: "1:630141865104:web:ad5c8e6ace01e6f525dc15"
 };
 
-// 하루 단위 세션. 슬라이드는 slides/<세션ID>/, 활동은 js/deck.js(1일차)·js/day2.js(2일차)에 있습니다.
+// 하루 단위 세션. 슬라이드는 slides/<세션ID>/, 활동은 js/deck.js(1일차)·js/day2.js(2일차)·js/day3.js(3일차)에 있습니다.
 // 주소 끝에 ?day=day1 을 붙이면 지난 일차를 다시 볼 수 있습니다.
-export const DEFAULT_DAY = "day2";
+export const DEFAULT_DAY = "day3";
 const q = new URLSearchParams(location.search).get("day") || "";
 export const SESSION_ID = /^day[1-3]$/.test(q) ? q : DEFAULT_DAY;
 // 학생 번호 명단은 1일차에 한 번 등록한 것을 계속 씁니다.

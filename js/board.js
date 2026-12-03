@@ -1,5 +1,5 @@
 import { configured, db, anon, doc, onSnapshot, sessRef, respCol, assignRef, scoreCol, rosterRef, SESSION_ID } from "./fb.js";
-import { loadDeck, ACT, RESPONDS } from "./deck.js";
+import { loadDeck, ACT, RESPONDS, SHOWS } from "./deck.js";
 import { SlideView } from "./slide-view.js";
 import { daySwitch } from "./dayswitch.js";
 import { drawResults, drawScoreboard, drawParticipation } from "./results.js";
@@ -44,7 +44,7 @@ function draw() {
   const id = S.actId, def = ACT[id];
   document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("on", b.dataset.mode === S.mode));
   const main = $("#bmain"), res = $("#bres"), full = $("#bfull");
-  const showRes = S.mode === "res" || (S.mode === "auto" && def && RESPONDS(id));
+  const showRes = S.mode === "res" || (S.mode === "auto" && def && SHOWS(id));
   if (S.mode === "scores" || S.mode === "part") {
     main.hidden = true; full.hidden = false;
     if (S.mode === "scores") drawScoreboard(full, S.scores);

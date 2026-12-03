@@ -220,3 +220,43 @@ body.admin{background:#F2EFE8}
 .pgallery img{cursor:zoom-in}
 .appcard{width:280px}.appcard .foot{flex-wrap:wrap;gap:6px}
 .gallery{align-items:flex-start}
+/* 3일차: 인증키 공개 */
+.keybox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#F4F1EA;border:2px dashed #C9D2E8;border-radius:12px;padding:10px 14px;margin-bottom:10px}
+.keybox span{font-weight:900}
+.keybox code{font-size:16px;color:#5A6476;word-break:break-all}
+.keybox.open{background:#FFF4EA;border:2px solid #E8742A}
+.keybox.open code{color:#1B2238;font-weight:700;background:#fff;padding:4px 8px;border-radius:6px}
+/* 어제 웹앱 다시 보기 */
+.scard .foot{flex-wrap:wrap;gap:6px;margin:6px 0}
+.scard.mine{border:2px solid #E8742A;background:#FFF8F2}
+.rsum .chip{font-size:13px}
+/* 발표 자료 */
+.pwrap{margin:6px 0 12px}
+.pitch{background:#FBF8F2;border:2px solid #1B2A57;border-radius:14px;padding:12px 14px;aspect-ratio:16/9;display:flex;flex-direction:column;gap:8px;overflow:hidden;text-align:left;color:#1B2238}
+.phead{display:flex;align-items:center;gap:10px}
+.phead h2{margin:0;font-size:20px;flex:1;color:#1B2A57}
+.phead a{font-size:12px;font-weight:700;color:#E8742A}
+.pno{background:#E8742A;color:#fff;font-weight:900;border-radius:99px;padding:2px 10px;font-size:13px}
+.pgrid{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:6px;min-height:0}
+.pgrid>div{background:#fff;border-radius:10px;padding:6px 8px;overflow:hidden}
+.pgrid .pk-flow{grid-column:span 2;background:#E3E9F6}
+.pgrid .pl{margin:0;font-weight:900;font-size:12px;color:#E8742A}
+.pgrid .pt{margin:2px 0 0;font-size:12px;line-height:1.35;white-space:pre-wrap}
+.pitch.big{width:min(94vw,calc((100vh - 120px)*16/9));padding:3vh 3vw;gap:2vh;border-width:4px;border-radius:24px}
+.pitch.big .phead h2{font-size:5vh}
+.pitch.big .pno{font-size:2.6vh;padding:4px 18px}
+.pitch.big .phead a{font-size:2.2vh}
+.pitch.big .pgrid{gap:1.4vh}
+.pitch.big .pgrid>div{padding:1.6vh 1.4vw;border-radius:16px}
+.pitch.big .pl{font-size:2.6vh}
+.pitch.big .pt{font-size:2.5vh;line-height:1.4}
+.pgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.pthumb{padding:0;border:0;background:none;cursor:zoom-in;text-align:left}
+.pthumb:hover .pitch{border-color:#E8742A}
+details.nlm{margin-top:14px;background:#F4F1EA;border-radius:12px;padding:10px 14px}
+details.nlm summary{font-weight:900;cursor:pointer}
+/* 성실상 */
+.awards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:10px}
+.award{background:#fff;border:3px solid #E8742A;border-radius:18px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:4px;animation:pop .5s ease-out both}
+.award .md{font-size:44px}.award b{font-size:34px;color:#1B2A57}.award span{font-size:22px;font-weight:900;color:#E8742A}.award small{font-size:14px;color:#5A6476}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}

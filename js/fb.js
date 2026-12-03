@@ -18,6 +18,8 @@ export const rosterRef = () => doc(db, "roster", ROSTER_ID);
 // 활동 문서 경로에 세션 ID를 붙여 일차별로 응답을 나눕니다.
 const k = (act) => `${SESSION_ID}__${act}`;
 export const respCol = (act) => collection(db, "resp", k(act), "u");
+// 다른 일차의 응답(어제 웹앱 다시 보기, 3일 성실상)
+export const respColAt = (sid, act) => collection(db, "resp", `${sid}__${act}`, "u");
 export const respRef = (act, no) => doc(db, "resp", k(act), "u", String(no));
 export const secretCol = (act) => collection(db, "secret", k(act), "u");
 export const secretRef = (act, no) => doc(db, "secret", k(act), "u", String(no));

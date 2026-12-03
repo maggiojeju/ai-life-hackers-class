@@ -79,11 +79,12 @@ function render() {
   $("#behind").hidden = S.view === cur;
   const id = slide.id, sess = S.sess;
   const open = !(sess.closed || {})[id], rev = !!(sess.reveal || {})[id], phase = (sess.phase || {})[id] || "";
-  const key = `${id}|${open}|${rev}|${phase}`;
+  const keyVal = String((sess.keys || {})[id] || "");
+  const key = `${id}|${open}|${rev}|${phase}|${keyVal}`;
   if (key === S.actKey) return;
   S.actKey = key;
   S.cleanup();
-  S.cleanup = renderActivity($("#act"), { id, no: S.no, slide, open: () => open, revealed: () => rev, phase: () => phase });
+  S.cleanup = renderActivity($("#act"), { id, no: S.no, slide, open: () => open, revealed: () => rev, phase: () => phase, keyVal: () => keyVal });
 }
 
 main().catch((e) => { console.error(e); $("#gate").hidden = false; $("#gate-msg").textContent = "불러오지 못했어요. 새로고침해 주세요."; });

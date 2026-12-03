@@ -1,13 +1,15 @@
 // 대시보드와 관리 화면이 함께 쓰는 실시간 결과 그리기
 import { el, safeUrl, isCorrect } from "./ui.js";
 import { ACT, TECH, DATACARDS } from "./deck.js";
-import { drawBars, postNode, dataCardNode, figNode, figList, formCard, cloudNode, reviewsFor, reviewSummary, codeGallery, linkGallery } from "./activities.js";
+import { drawBars, postNode, dataCardNode, figNode, figList, formCard, cloudNode, reviewsFor, reviewSummary, codeGallery, linkGallery, showcaseNode, pitchGallery, computeAwards, awardsNode } from "./activities.js";
+import { getDocs, respColAt } from "./fb.js";
 import { SESSION_ID } from "./config.js";
 
 export const CATS = SESSION_ID === "day1" ? [
   ["search", "🔎 검색왕"], ["quiz", "🧠 퀴즈왕"], ["fact", "🕵️ 팩트체커"], ["trick", "🎭 속임수 장인"], ["lunch", "🍱 급식왕"]
 ] : [["quiz", "🧠 퀴즈왕"], ["make", "🛠️ 제출왕"]];
 
+const _show = {};
 // docs: [{id, ...data}] 형태의 응답 목록
 export function drawResults(host, id, docs, ctx) {
   const def = ACT[id];
@@ -17,7 +19,7 @@ export function drawResults(host, id, docs, ctx) {
   const head = el("div", {}, el("h2", {}, def.title));
   host.appendChild(head);
   const n = docs.filter((d) => d.data || d.solve).length;
-  if (!["links", "copy", "datacards"].includes(def.type)) head.appendChild(el("p", { class: "big" }, `${n}`, el("small", { style: "font-size:24px;color:#5A6476" }, total ? ` / ${total}명 제출` : "명 제출")));
+  if (!["links", "copy", "datacards", "showcase", "keyprompt", "awards"].includes(def.type)) head.appendChild(el("p", { class: "big" }, `${n}`, el("small", { style: "font-size:24px;color:#5A6476" }, total ? ` / ${total}명 제출` : "명 제출")));
   const rev = ctx.revealed;
   const T = def.type;
   if ((T === "quiz" || T === "vote") && !rev && !ctx.peek) {
@@ -97,6 +99,21 @@ export function drawResults(host, id, docs, ctx) {
     host.appendChild(el("ol", { style: "font-size:26px" }, ...rows.slice(0, 5).map((d) => el("li", {}, `${d.no}번 · ${d.data.totalSec}초 (함정 ${d.data.traps})`))));
   } else if (T === "datacards") {
     host.appendChild(el("div", { class: "dgrid" }, ...DATACARDS.map((c) => dataCardNode(c, false))));
+  } else if (T === "showcase") {
+    const tok = (host._tok = (host._tok || 0) + 1);
+    const go = (v) => { if (host._tok === tok) host.appendChild(showcaseNode(def, v.apps, v.revs, null, true)); };
+    if (_show[def.from]) go(_show[def.from]);
+    else Promise.all([getDocs(respColAt(def.fromDay, def.from)), getDocs(respColAt(def.fromDay, def.reviews))]).then(([a, b]) => {
+      _show[def.from] = { apps: a.docs.map((d) => d.data()).filter((r) => r.data && (safeUrl(r.data.url) || r.data.code)), revs: b.docs.map((d) => d.data()) };
+      go(_show[def.from]);
+    });
+  } else if (T === "pitch") {
+    host.appendChild(pitchGallery(docs));
+  } else if (T === "awards") {
+    if (!rev && !ctx.peek) { host.appendChild(el("p", { style: "font-size:30px;color:#5A6476" }, "🥁 두구두구… 선생님이 곧 공개해요")); return; }
+    head.appendChild(el("p", { style: "font-size:20px;color:#5A6476" }, "3일 동안 낸 활동 수로 셌어요 (리뷰·친구 설문 응답은 한 건에 1점)"));
+    const tok = (host._tok = (host._tok || 0) + 1);
+    computeAwards().then((rows) => { if (host._tok === tok) host.appendChild(awardsNode(rows, def.count || 5)); });
   } else if (T === "links") {
     host.appendChild(el("div", { class: "links" }, ...def.links.map(([t, u]) => el("p", { style: "font-size:28px;font-weight:900;margin:6px 0" }, t + " · " + u.replace(/^https:\/\/(www\.)?/, "")))));
   }

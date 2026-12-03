@@ -4,7 +4,7 @@ import { loadDeck, ACT, TECH, RESPONDS } from "./deck.js";
 import { SlideView } from "./slide-view.js";
 import { daySwitch } from "./dayswitch.js";
 import { drawResults } from "./results.js";
-import { appOpenBtns } from "./activities.js";
+import { appOpenBtns, pitchCard } from "./activities.js";
 import { el, $, toast, safeUrl, looseMatch, isCorrect, ringAssign, seededShuffle, nameOnlyKey } from "./ui.js";
 
 // 자동 채점 기본 키워드 (쉼표로 여러 개). 관리 화면에서 바꾸면 비밀 문서에 저장됩니다.
@@ -123,6 +123,17 @@ function drawCenter() {
       ["quiz", "vote", "search", "hunt", "makequiz"].includes(def.type) ? el("button", { class: "btn " + (rev ? "on" : ""), onclick: () => toggleReveal(id, !rev) }, rev ? "정답 숨기기" : "정답·결과 공개") : null);
     if (def.type === "makequiz") a.append(...[["make", "1. 문제 내기"], ["solve", "2. 친구 문제 풀기"], ["done", "3. 끝"]].map(([k, t]) => el("button", { class: "btn " + (ph === k ? "on" : ""), onclick: () => sessSet({ phase: { [id]: k } }) }, t)));
     if (def.type === "makequiz" || def.type === "hunt") a.append(el("button", { class: "btn", onclick: () => doAssign(id) }, S.assign && S.assign.map ? "다시 배정" : "무작위 배정"));
+  }
+  if (def && def.type === "keyprompt") {
+    const cur = String((S.sess.keys || {})[id] || "");
+    const inp = el("input", { type: "text", placeholder: def.keyLabel || "공개할 인증키", value: cur, style: "width:320px;font-family:monospace" });
+    a.append(el("b", {}, `인증키 공개: ${def.title}`), inp,
+      el("button", { class: "btn " + (cur ? "on" : "primary"), onclick: () => { const v = inp.value.trim(); if (!v) return toast("키를 붙여 넣어 주세요"); sessSet({ keys: { [id]: v } }); } }, cur ? "다시 공개(바꾸기)" : "학생에게 공개"),
+      cur ? el("button", { class: "btn", onclick: () => sessSet({ keys: { [id]: deleteField() } }) }, "숨기기") : null);
+  }
+  if (def && def.type === "awards") {
+    const rev = !!(S.sess.reveal || {})[id];
+    a.append(el("b", {}, `활동: ${def.title}`), el("button", { class: "btn " + (rev ? "on" : "primary"), onclick: () => sessSet({ reveal: { [id]: rev ? deleteField() : true } }) }, rev ? "수상자 숨기기" : "수상자 공개"));
   }
   const bv = $("#bvctrl"); bv.innerHTML = "";
   const curMode = S.sess.boardView?.mode || "auto";
@@ -303,6 +314,7 @@ function drawResp(host) {
     } else if (def.type === "hunt") {
       cell = Object.entries(v).map(([tno, g]) => el("div", {}, `${tno}번 글 → ${(g.tech || []).map((i) => TECH[i].slice(0, 1)).join("")} ${g.phrase ? `"${g.phrase}"` : ""} `, "기법", markBtn(id, d, tno, "tech"), " 문구", markBtn(id, d, tno, "phrase")));
     } else if (def.type === "link") cell = el("div", {}, v.url ? link(v.url, v.url) : null, ...(v.code ? appOpenBtns({ no: d.no, data: v }) : []));
+    else if (def.type === "pitch") cell = el("div", { style: "max-width:520px" }, pitchCard(d.no, v));
     else if (def.type === "image") cell = el("div", {}, v.img ? el("img", { src: v.img, style: "max-height:240px" }) : null, v.txt ? el("p", {}, v.txt) : null);
     else if (def.type === "form") cell = def.fields.map((f) => el("div", {}, el("span", { class: "stat" }, f.q.split(/[:?(]/)[0].trim() + ": "), String(f.kind === "radio" ? f.opts[v[f.id]] ?? "" : v[f.id] ?? "")));
     else if (def.type === "code") cell = v.code ? el("div", {}, el("iframe", { sandbox: "allow-scripts allow-forms allow-modals", srcdoc: v.code, style: "width:360px;height:240px;border:1px solid #ddd;border-radius:8px;background:#fff" }), v.txt ? el("p", {}, v.txt) : null) : null;

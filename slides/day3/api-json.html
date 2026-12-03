@@ -1,0 +1,19 @@
+<section id="api-json">
+<p class="eyebrow">응답은 이렇게 생겼어요 · JSON</p>
+<h2 style="margin-bottom:24px">이름표와 값이 짝지어진 데이터</h2>
+<div style="display:grid;grid-template-columns:1.15fr 0.85fr;gap:32px;align-items:start">
+<pre class="code" style="font-size:23px">{ "mealServiceDietInfo": [ …, { "row": [ {
+    "SCHUL_NM": "○○중학교",
+    "MLSV_YMD": "20261204",
+    "MMEAL_SC_NM": "중식",
+    "DDISH_NM": "현미밥&lt;br/&gt;미역국 (5.6)&lt;br/&gt;
+                닭갈비 (5.6.13.15)&lt;br/&gt;깍두기 (9)",
+    "CAL_INFO": "712.3 Kcal"
+} ] } ] }</pre>
+<div>
+<div class="card" style="margin-bottom:20px"><h3>"이름표": 값</h3><p class="ct">웹앱은 필요한 이름표만 꺼내 화면에 그려요. DDISH_NM → 메뉴, CAL_INFO → 칼로리</p></div>
+<div class="card hi"><h3>(5.6) 은 뭐지?</h3><p class="ct">알레르기 번호! 5 대두, 6 밀, 13 아황산류, 15 닭고기 → 내 알레르기와 비교해 경고</p></div>
+</div>
+</div>
+<aside>메뉴 숫자는 식품 알레르기 표시 번호(1~19)입니다. 실습 1 프롬프트에 19가지 목록을 넣어 두었습니다. 응답 예시는 형태를 보여 주기 위한 것이며 실제 메뉴가 아닙니다.</aside>
+</section>
