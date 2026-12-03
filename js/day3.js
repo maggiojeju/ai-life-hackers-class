@@ -139,6 +139,19 @@ export const ACT3 = {
     q: "어제 배운 것, 해 본 것, 기억나는 말을 생각나는 대로 적어요. 쉼표(,)나 줄바꿈으로 나눠요.",
     ph: "예: 웹앱, HTML, 탑다운, Canvas"
   },
+  "ext-quiz": {
+    type: "quiz", title: "확장자 퀴즈 · 이 파일은 무엇으로 열까?", items: [
+      { id: "e1", kind: "radio", q: "1. 숙제.hwp 를 열 프로그램은?", opts: ["계산기", "카카오톡", "한글(한컴오피스)", "그림판"], answer: 2 },
+      { id: "e2", kind: "radio", q: "2. 발표.pptx 를 열 프로그램은?", opts: ["계산기", "PowerPoint·Google 슬라이드", "메모장", "음악 플레이어"], answer: 1 },
+      { id: "e3", kind: "radio", q: "3. 성적.xlsx 를 열 프로그램은?", opts: ["그림판", "동영상 플레이어", "한글", "Excel·Google 시트"], answer: 3 },
+      { id: "e4", kind: "radio", q: "4. 여행.jpg / 캡처.png 는 어떤 파일일까?", opts: ["웹페이지", "사진·그림", "노래", "동영상"], answer: 1 },
+      { id: "e5", kind: "radio", q: "5. 노래.mp3 와 영상.mp4 중 '영상'은?", opts: [".mp3", ".mp4"], answer: 1 },
+      { id: "e6", kind: "radio", q: "6. 자료모음.zip 은?", opts: ["글자만 있는 문서", "웹페이지", "여러 파일을 하나로 묶은 압축 파일", "사진 한 장"], answer: 2 },
+      { id: "e7", kind: "radio", q: "7. 메모장에 HTML 코드를 쓰고 'hello.txt'로 저장했다. 더블클릭하면?", opts: ["브라우저에서 웹페이지로 보인다", "메모장으로 열려 코드 글자만 보인다"], answer: 1 },
+      { id: "e8", kind: "radio", q: "8. 웹페이지로 열리게 하려면 파일 이름 끝을 무엇으로 바꿔야 할까?", opts: [".hwp", ".pdf", ".zip", ".html"], answer: 3 },
+      { id: "e9", kind: "radio", q: "9. 파일 이름이 'hello'로만 보이고 끝(.txt)이 안 보인다. 왜일까?", opts: ["컴퓨터가 확장자를 숨기고 있어서 (보기 설정에서 켤 수 있다)", "확장자가 없는 파일이라서", "파일이 고장 나서"], answer: 0 }
+    ]
+  },
   "y-apps": {
     type: "showcase", title: "어제 만든 웹앱과 리뷰", fromDay: "day2", from: "m-share", reviews: "m-review",
     text: "어제 친구들이 만든 웹앱이에요. 내 웹앱을 다시 열어서 어제 적은 내용이 남아 있는지도 확인해 봐요."
