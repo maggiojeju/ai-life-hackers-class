@@ -54,7 +54,7 @@ function draw() {
   main.hidden = false; full.hidden = true;
   main.classList.toggle("with-res", !!(showRes && def));
   res.hidden = !(showRes && def);
-  if (showRes && def) drawResults(res, id, S.docs, { total: S.nos.length, revealed: !!(S.sess.reveal || {})[id], phase: (S.sess.phase || {})[id], assign: S.assign });
+  if (showRes && def) drawResults(res, id, S.docs, { total: S.nos.length, revealed: !!(S.sess.reveal || {})[id], phase: (S.sess.phase || {})[id], kahoot: (S.sess.kahoot || {})[id], assign: S.assign });
   S.sv.fit();
 }
 

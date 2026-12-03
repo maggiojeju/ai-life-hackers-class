@@ -110,10 +110,11 @@ export function drawResults(host, id, docs, ctx) {
   } else if (T === "pitch") {
     host.appendChild(pitchGallery(docs));
   } else if (T === "awards") {
-    if (!rev && !ctx.peek) { host.appendChild(el("p", { style: "font-size:30px;color:#5A6476" }, "🥁 두구두구… 선생님이 곧 공개해요")); return; }
-    head.appendChild(el("p", { style: "font-size:20px;color:#5A6476" }, "3일 동안 낸 활동 수로 셌어요 (리뷰·친구 설문 응답은 한 건에 1점)"));
+    const stage = ctx.peek ? 3 : Number(ctx.phase) || 0;
+    if (!stage) { host.appendChild(el("p", { style: "font-size:30px;color:#5A6476" }, "🥁 두구두구… 선생님이 곧 공개해요")); return; }
+    head.appendChild(el("p", { style: "font-size:20px;color:#5A6476" }, "웹앱에 낸 활동 수로 셌어요 (리뷰·친구 설문 응답은 한 건에 1점, 활동마다 최대 5점)"));
     const tok = (host._tok = (host._tok || 0) + 1);
-    computeAwards().then((rows) => { if (host._tok === tok) host.appendChild(awardsNode(rows, def.count || 5)); });
+    computeAwards().then((rows) => { if (host._tok === tok) host.appendChild(awardsNode(rows, stage, ctx.kahoot)); });
   } else if (T === "links") {
     host.appendChild(el("div", { class: "links" }, ...def.links.map(([t, u]) => el("p", { style: "font-size:28px;font-weight:900;margin:6px 0" }, t + " · " + u.replace(/^https:\/\/(www\.)?/, "")))));
   }

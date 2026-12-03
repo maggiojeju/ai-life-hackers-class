@@ -70,7 +70,7 @@ export const P_BOOK = `너는 Google Apps Script를 잘 아는 선생님이야. 
 [만들 것]
 - 학생이 상담 시간을 골라 예약하면 Google 시트에 한 줄씩 저장되는 웹앱
 - 오늘부터 주말을 뺀 5일 동안의 날짜를 보여줘.
-- 상담 가능 시간: 점심시간 12:40, 방과 후 16:00, 16:30 (코드 맨 위 SLOTS 배열로 만들어 쉽게 고칠 수 있게)
+- 상담 가능 시간(예시): 점심시간 12:40, 방과 후 16:00, 16:30. 실제 시간은 아직 모르니 코드 맨 위 SLOTS 배열로 만들고 "// 예시 시간: 실제 상담 시간으로 바꾸세요" 주석을 달아줘.
 - 입력 칸: 학년·반(선택), 별명(이름 대신), 상담 주제(진로 탐색, 고등학교 진학, 공부 방법, 기타), 하고 싶은 말(선택, 200자까지)
 - 이름, 전화번호, 주소 같은 개인정보는 받지 않기
 
@@ -168,7 +168,7 @@ export const ACT3 = {
     type: "copy", title: "실습 3 · 내려받은 공공데이터로 웹앱 만들기", texts: [
       ["예시: 분리배출 검색 웹앱 (8번 친구 웹앱 업그레이드)", P_FILE],
       ["내 웹앱에 파일 데이터 붙이기", P_FILE_MINE]
-    ], links: [["공공데이터포털", "https://www.data.go.kr"], ["제주데이터허브", "https://www.jejudatahub.net"], ["KOSIS", "https://kosis.kr"], ["Gemini 열기", "https://gemini.google.com"]]
+    ], links: [["예시 파일: 재활용가능 자원(용품) 정보", "https://www.data.go.kr/data/15088187/fileData.do"], ["공공데이터포털 '분리배출' 검색", "https://www.data.go.kr/tcs/dss/selectDataSetList.do?keyword=%EB%B6%84%EB%A6%AC%EB%B0%B0%EC%B6%9C"], ["제주데이터허브", "https://www.jejudatahub.net"], ["KOSIS", "https://kosis.kr"], ["Gemini 열기", "https://gemini.google.com"]]
   },
   "x3-share": {
     type: "link", title: "실습 3 · 내가 쓸 공공데이터 찾기", label: "내 웹앱에 쓸 데이터 페이지 링크 (공공데이터포털, 제주데이터허브, KOSIS 등)", gallery: true, galleryTitle: "친구들이 찾은 데이터"
@@ -230,5 +230,5 @@ export const ACT3 = {
   },
   "postsurvey": { type: "extsurvey", title: "사후 설문", word: "사후 설문", url: "https://newsac.kosac.re.kr/public/survey" },
   "kahoot": { type: "links", title: "카훗", links: [["kahoot.it 열기", "https://kahoot.it"]] },
-  "awards": { type: "awards", title: "3일 성실상", count: 5 }
+  "awards": { type: "awards", title: "시상식" }
 };

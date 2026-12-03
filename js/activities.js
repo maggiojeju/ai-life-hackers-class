@@ -1022,15 +1022,34 @@ export function computeAwards() {
   setTimeout(() => (_awards = null), 60000);
   return _awards;
 }
-export function awardsNode(rows, count) {
-  if (!rows.length) return el("p", { class: "muted" }, "아직 기록이 없어요.");
-  const cut = rows[Math.min(count, rows.length) - 1].total;
-  const win = rows.filter((r) => r.total >= cut);
-  const medal = (i) => ["🥇", "🥈", "🥉"][i] || "🏅";
-  return el("div", { class: "awards" }, ...win.map((r, i) => el("div", { class: "award" }, el("span", { class: "md" }, medal(win.findIndex((x) => x.total === r.total))), el("b", {}, `${r.no}번`),
-    el("span", {}, `${r.total}점`), el("small", {}, `1일차 ${r.day1} · 2일차 ${r.day2} · 3일차 ${r.day3}`))));
+const topN = (rows, key, n) => {
+  const pool = rows.filter((r) => r[key] > 0).sort((x, y) => y[key] - x[key] || x.no - y.no);
+  if (!pool.length) return [];
+  const cut = pool[Math.min(n, pool.length) - 1][key];
+  return pool.filter((r) => r[key] >= cut);
+};
+const medal = (i) => ["🥇", "🥈", "🥉"][i] || "🏅";
+function awardCards(win, key, unit) {
+  return el("div", { class: "awards" }, ...win.map((r) => el("div", { class: "award" }, el("span", { class: "md" }, medal(win.findIndex((x) => x[key] === r[key]))), el("b", {}, `${r.no}번`),
+    el("span", {}, `${r[key]}${unit}`), el("small", {}, `1일차 ${r.day1} · 2일차 ${r.day2} · 3일차 ${r.day3}`))));
 }
-// 학생 화면에서는 집계하지 않습니다(데이터 읽기 횟수 절약). 큰 화면에 공개됩니다.
+// stage 1: 오늘 열심히 3명 → 2: 카훗 1명 → 3: 3일 합산 2명 (앞에서 받은 학생 제외)
+export function awardsNode(rows, stage, kahootNo) {
+  const box = el("div", { class: "awstages" });
+  const today = topN(rows, "day3", 3);
+  const used = new Set(today.map((r) => r.no));
+  const k = kahootNo ? String(kahootNo) : "";
+  if (k) used.add(k);
+  if (stage >= 1) box.append(el("h3", { class: "awh" }, "🔥 오늘 열심히 상 (3명)"), today.length ? awardCards(today, "day3", "점") : el("p", { class: "muted" }, "아직 오늘 기록이 없어요."));
+  if (stage >= 2) box.append(el("h3", { class: "awh" }, "🎯 카훗 최다 정답 상 (1명)"),
+    k ? el("div", { class: "awards" }, el("div", { class: "award" }, el("span", { class: "md" }, "🎯"), el("b", {}, `${k}번`), el("span", {}, "카훗 1등"))) : el("p", { class: "muted" }, "카훗이 끝나면 선생님이 입력해요."));
+  if (stage >= 3) {
+    const tot = topN(rows.filter((r) => !used.has(r.no)), "total", 2);
+    box.append(el("h3", { class: "awh" }, "🏆 3일 성실상 (2명)"), tot.length ? awardCards(tot, "total", "점") : el("p", { class: "muted" }, "기록이 없어요."),
+      el("p", { class: "muted", style: "font-size:18px" }, "앞에서 상을 받은 친구는 빼고 셌어요."));
+  }
+  return box;
+}
 R.awards = (body, ctx) => {
   body.appendChild(el("p", { class: "muted center" }, ctx.revealed() ? "🏆 큰 화면에서 수상자를 확인해요! 3일 동안 정말 수고했어요." : "🥁 선생님이 곧 발표해요. 큰 화면을 봐 주세요!"));
 };

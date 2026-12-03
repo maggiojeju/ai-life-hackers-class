@@ -132,8 +132,16 @@ function drawCenter() {
       cur ? el("button", { class: "btn", onclick: () => sessSet({ keys: { [id]: deleteField() } }) }, "숨기기") : null);
   }
   if (def && def.type === "awards") {
-    const rev = !!(S.sess.reveal || {})[id];
-    a.append(el("b", {}, `활동: ${def.title}`), el("button", { class: "btn " + (rev ? "on" : "primary"), onclick: () => sessSet({ reveal: { [id]: rev ? deleteField() : true } }) }, rev ? "수상자 숨기기" : "수상자 공개"));
+    const st = Number((S.sess.phase || {})[id]) || 0;
+    const kno = (S.sess.kahoot || {})[id] || "";
+    const kin = el("input", { type: "number", min: "1", placeholder: "카훗 1등 번호", value: kno, style: "width:130px" });
+    const stBtn = (n, t) => el("button", { class: "btn " + (st === n ? "on" : st < n ? "primary" : ""), onclick: () => sessSet({ phase: { [id]: n } }) }, t);
+    a.append(el("b", {}, `활동: ${def.title}`),
+      stBtn(1, "① 오늘 3명 공개"),
+      kin, el("button", { class: "btn", onclick: () => { const v = String(kin.value || "").trim(); sessSet({ kahoot: { [id]: /^\d+$/.test(v) ? v : deleteField() } }); } }, "번호 저장"),
+      stBtn(2, "② 카훗 1명 공개"),
+      stBtn(3, "③ 3일 합산 2명 공개"),
+      el("button", { class: "btn", onclick: () => sessSet({ phase: { [id]: deleteField() } }) }, "모두 숨기기"));
   }
   const bv = $("#bvctrl"); bv.innerHTML = "";
   const curMode = S.sess.boardView?.mode || "auto";
@@ -245,7 +253,7 @@ function drawRight() {
   document.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === S.tab));
   const host = $("#right"); host.innerHTML = "";
   if (S.tab === "resp") return drawResp(host);
-  if (S.tab === "live") { const id = S.deck.slides[S.sel].id; const box = el("div", { class: "res", style: "padding:0" }); host.appendChild(box); return drawResults(box, id, S.docs, { total: S.nos.length, revealed: true, peek: true, phase: (S.sess.phase || {})[id], assign: S.assign }); }
+  if (S.tab === "live") { const id = S.deck.slides[S.sel].id; const box = el("div", { class: "res", style: "padding:0" }); host.appendChild(box); return drawResults(box, id, S.docs, { total: S.nos.length, revealed: true, peek: true, phase: (S.sess.phase || {})[id], kahoot: (S.sess.kahoot || {})[id], assign: S.assign }); }
   if (S.tab === "score") return drawScoreTab(host);
   if (S.tab === "codes") return drawCodes(host);
   if (S.tab === "tools") return drawTools(host);
