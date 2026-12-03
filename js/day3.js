@@ -228,7 +228,15 @@ export const ACT3 = {
     type: "copy", title: "실습 5 · 내 웹앱에 저장 붙이기", texts: [
       ["A안 · Canvas 웹앱 + Apps Script 저장소", P_SAVE_A],
       ["B안 · 학교 계정이 막히면: 내 웹앱을 Apps Script 안으로 옮기기", P_SAVE_B]
-    ], links: [["새 Google 시트", "https://sheets.new"], ["Gemini 열기", "https://gemini.google.com"], ...DATA_LINKS]
+    ], links: [["새 Google 시트", "https://sheets.new"], ["Gemini 열기", "https://gemini.google.com"], ...DATA_LINKS],
+    info: ["🤖 AI 모델 API는?", `AI에게 질문을 보내고 답을 받는 창구도 있어요. (예: Google AI Studio의 Gemini API)
+이것도 회원증처럼 API 키가 있어야 써요.
+
+그런데 우리는 이 창구를 직접 쓰지 않아요.
+· 이용 약관상 만 18세 이상만 키를 받을 수 있어요.
+· HTML 코드에 키를 넣으면 코드를 연 누구나 키를 볼 수 있어요.
+
+대신 우리는 키 없이 Gemini Canvas 안에서 되는 AI 기능을 써요. Canvas에 "AI 기능을 넣어 줘"라고 요청해 보세요.`]
   },
   "flow": {
     type: "form", title: "활동 2 · 내 웹앱 데이터 흐름 점검", wall: true, fields: [

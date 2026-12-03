@@ -863,6 +863,7 @@ R.copy = (body, ctx, def) => {
     def.texts.forEach(([label, t], i) => body.appendChild(el("details", { class: "nlm", open: i === 0 }, el("summary", {}, label), el("pre", { class: "copybox" }, t),
       el("div", { class: "foot" }, el("button", { class: "btn primary", onclick: () => copyText(t) }, "복사하기")))));
     if (def.links) body.appendChild(linkRow(def.links));
+    if (def.info) body.appendChild(el("details", { class: "nlm" }, el("summary", {}, def.info[0]), el("p", { style: "white-space:pre-line;margin:8px 0 0;line-height:1.6" }, def.info[1])));
     return;
   }
   const links = (def && def.links) || [["Gemini 열기", "https://gemini.google.com"]];
