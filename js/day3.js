@@ -82,8 +82,11 @@ export const P_BOOK = `너는 Google Apps Script를 잘 아는 선생님이야. 
 
 [코드]
 - 이 프로젝트는 시트의 '확장 프로그램 → Apps Script'에서 만든다고 생각하고 SpreadsheetApp.getActiveSpreadsheet()를 써줘.
-- Code.gs: doGet()으로 index.html 화면을 보여 주고, getSlots(), book(form), cancel(code) 함수를 만들어줘.
-- index.html: google.script.run으로 Code.gs 함수를 불러줘. 디자인은 깔끔하고 휴대폰에서도 보기 좋게.
+- 파일은 Code.gs 하나로만 만들어줘. index.html 같은 HTML 파일은 따로 만들지 마.
+- 화면 HTML 전체를 Code.gs 안의 백틱(\`) 문자열 변수 HTML에 넣고, doGet()에서 HtmlService.createHtmlOutput(HTML)로 보여줘. 휴대폰에서도 잘 보이게 .addMetaTag('viewport', 'width=device-width, initial-scale=1')도 붙여줘.
+- 화면 HTML 안의 자바스크립트에는 백틱과 \${ }를 쓰지 말고 작은따옴표와 + 로 문자열을 이어줘. (바깥 백틱 문자열이 깨지지 않게)
+- getSlots(), book(form), cancel(code) 함수를 만들고, 화면에서는 google.script.run으로 불러줘. 디자인은 깔끔하고 휴대폰에서도 보기 좋게.
+- 코드는 한 덩어리로 줘서 Code.gs에 그대로 붙여 넣기만 하면 되게 해줘.
 - 중학생이 이해할 수 있게 한국어 주석을 달아줘.
 - 마지막에 '배포 → 새 배포 → 유형: 웹 앱' 하는 순서를 단계별로 알려줘.`;
 

@@ -7,8 +7,7 @@
 <li><b>sheets.new</b> → 새 시트 이름 '상담 예약'</li>
 <li>메뉴 <b>확장 프로그램 → Apps Script</b></li>
 <li>웹앱의 프롬프트 복사 → Gemini에 보내기</li>
-<li>Code.gs 내용 지우고 받은 코드 붙여 넣기</li>
-<li>파일 옆 <b>+ → HTML</b> → 이름 <b>index</b> → 받은 HTML 붙여 넣기</li>
+<li><b>Code.gs</b> 내용 지우고 받은 코드 <b>통째로</b> 붙여 넣기<br><span style="font-size:20px">(화면 HTML도 Code.gs 안에 들어 있어요 · 파일 하나로 끝)</span></li>
 <li>💾 저장 (Ctrl + S)</li>
 </ol>
 <div>
@@ -16,5 +15,5 @@
 <div class="card hi" style="padding:24px 30px"><h3 style="font-size:30px">🙅 받지 않는 것</h3><p class="ct">이름, 전화번호, 주소 → 별명과 예약번호로 충분</p></div>
 </div>
 </div>
-<aside>이 앱은 화면(index.html)까지 Apps Script가 직접 보여 주므로 Canvas와 연결하는 과정이 없어 가장 안정적입니다. 프롬프트의 상담 시간(12:40, 16:00, 16:30)은 예시입니다. 실제 상담 가능 요일·교시가 정해지지 않았으므로 학생에게 "예시 시간"이라고 안내하고, 코드 맨 위 SLOTS 배열에서 언제든 바꿀 수 있다고 알려 줍니다.</aside>
+<aside>이 앱은 화면 HTML까지 Code.gs 한 파일 안에 넣어(HtmlService.createHtmlOutput) Apps Script가 직접 보여 주므로 HTML 파일을 따로 만들 필요가 없고, Canvas와 연결하는 과정이 없어 가장 안정적입니다. 프롬프트의 상담 시간(12:40, 16:00, 16:30)은 예시입니다. 실제 상담 가능 요일·교시가 정해지지 않았으므로 학생에게 "예시 시간"이라고 안내하고, 코드 맨 위 SLOTS 배열에서 언제든 바꿀 수 있다고 알려 줍니다.</aside>
 </section>
