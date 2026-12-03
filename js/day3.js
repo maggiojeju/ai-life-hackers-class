@@ -133,6 +133,21 @@ export const P_DEBUG = `친구 리뷰를 반영해서 내 웹앱을 고쳐줘.
 고친 부분은 무엇을 왜 바꿨는지 짧게 알려 주고, 원래 기능은 그대로 두어줘.
 Apps Script 코드도 바뀌었다면 '배포 → 배포 관리 → 연필(수정) → 버전: 새 버전 → 배포' 순서를 알려줘.`;
 
+// 주제별 데이터·API 찾는 곳 (2일차 앱 리뷰에서 추천한 곳)
+const DATA_LINKS = [
+  ["🏫 급식·시간표·학사일정: NEIS", "https://open.neis.go.kr/portal/mainPage.do"],
+  ["🗂️ 날씨·버스·음식점·분리배출: 공공데이터포털", "https://www.data.go.kr"],
+  ["🌦️ 날씨(키 없음): Open-Meteo", "https://open-meteo.com"],
+  ["🍊 제주 맛집·관광지: 비짓제주", "https://api.visitjeju.net"],
+  ["🗺️ 지도·장소·길찾기: 카카오", "https://developers.kakao.com"],
+  ["🎬 영화 순위: KOBIS", "https://www.kobis.or.kr"],
+  ["🍿 영화·애니 포스터: TMDB", "https://www.themoviedb.org"],
+  ["🎵 노래·가수: Last.fm", "https://www.last.fm/api"],
+  ["❓ 퀴즈 문제(키 없음): Open Trivia DB", "https://opentdb.com"],
+  ["🧭 직업·학과: 커리어넷", "https://www.career.go.kr"],
+  ["📈 청소년 통계: KOSIS", "https://kosis.kr"]
+];
+
 export const ACT3 = {
   "r-words": {
     type: "words", title: "활동 1 · 어제 배운 것 다 적기", max: 8,
@@ -184,10 +199,10 @@ export const ACT3 = {
     type: "copy", title: "실습 3 · 내려받은 공공데이터로 웹앱 만들기", texts: [
       ["예시: 분리배출 검색 웹앱 (8번 친구 웹앱 업그레이드)", P_FILE],
       ["내 웹앱에 파일 데이터 붙이기", P_FILE_MINE]
-    ], links: [["예시 파일: 재활용가능 자원(용품) 정보", "https://www.data.go.kr/data/15088187/fileData.do"], ["공공데이터포털 '분리배출' 검색", "https://www.data.go.kr/tcs/dss/selectDataSetList.do?keyword=%EB%B6%84%EB%A6%AC%EB%B0%B0%EC%B6%9C"], ["제주데이터허브", "https://www.jejudatahub.net"], ["KOSIS", "https://kosis.kr"], ["Gemini 열기", "https://gemini.google.com"]]
+    ], links: [["예시 파일: 재활용가능 자원(용품) 정보", "https://www.data.go.kr/data/15088187/fileData.do"], ["공공데이터포털 '분리배출' 검색", "https://www.data.go.kr/tcs/dss/selectDataSetList.do?keyword=%EB%B6%84%EB%A6%AC%EB%B0%B0%EC%B6%9C"], ["제주데이터허브", "https://www.jejudatahub.net"], ["Gemini 열기", "https://gemini.google.com"], ...DATA_LINKS]
   },
   "x3-share": {
-    type: "link", title: "실습 3 · 내가 쓸 공공데이터 찾기", label: "내 웹앱에 쓸 데이터 페이지 링크 (공공데이터포털, 제주데이터허브, KOSIS 등)", gallery: true, galleryTitle: "친구들이 찾은 데이터"
+    type: "link", title: "실습 3 · 내가 쓸 공공데이터 찾기", label: "내 웹앱에 쓸 데이터 페이지 링크 (공공데이터포털, 제주데이터허브, KOSIS 등)", gallery: true, galleryTitle: "친구들이 찾은 데이터", links: DATA_LINKS
   },
 
   "db-quiz": {
@@ -213,7 +228,7 @@ export const ACT3 = {
     type: "copy", title: "실습 5 · 내 웹앱에 저장 붙이기", texts: [
       ["A안 · Canvas 웹앱 + Apps Script 저장소", P_SAVE_A],
       ["B안 · 학교 계정이 막히면: 내 웹앱을 Apps Script 안으로 옮기기", P_SAVE_B]
-    ], links: [["새 Google 시트", "https://sheets.new"], ["Gemini 열기", "https://gemini.google.com"]]
+    ], links: [["새 Google 시트", "https://sheets.new"], ["Gemini 열기", "https://gemini.google.com"], ...DATA_LINKS]
   },
   "flow": {
     type: "form", title: "활동 2 · 내 웹앱 데이터 흐름 점검", wall: true, fields: [
