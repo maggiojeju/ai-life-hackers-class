@@ -141,11 +141,11 @@ export const ACT3 = {
   },
   "ext-quiz": {
     type: "quiz", title: "확장자 퀴즈 · 이 파일은 무엇으로 열까?", items: [
-      { id: "e1", kind: "radio", q: "1. 숙제.hwp 를 열 프로그램은?", opts: ["계산기", "카카오톡", "한글(한컴오피스)", "그림판"], answer: 2 },
+      { id: "e1", kind: "radio", q: "1. 숙제.hwp (또는 .hwpx) 를 열 프로그램은?", opts: ["계산기", "카카오톡", "한글(한컴오피스)", "그림판"], answer: 2 },
       { id: "e2", kind: "radio", q: "2. 발표.pptx 를 열 프로그램은?", opts: ["계산기", "PowerPoint·Google 슬라이드", "메모장", "음악 플레이어"], answer: 1 },
       { id: "e3", kind: "radio", q: "3. 성적.xlsx 를 열 프로그램은?", opts: ["그림판", "동영상 플레이어", "한글", "Excel·Google 시트"], answer: 3 },
       { id: "e4", kind: "radio", q: "4. 여행.jpg / 캡처.png 는 어떤 파일일까?", opts: ["웹페이지", "사진·그림", "노래", "동영상"], answer: 1 },
-      { id: "e5", kind: "radio", q: "5. 노래.mp3 와 영상.mp4 중 '영상'은?", opts: [".mp3", ".mp4"], answer: 1 },
+      { id: "e5", kind: "radio", q: "5. 체육대회.mp4 를 열면 무엇이 나올까?", opts: ["노래만 들린다", "동영상이 재생된다", "표가 나온다", "글자 문서가 열린다"], answer: 1 },
       { id: "e6", kind: "radio", q: "6. 자료모음.zip 은?", opts: ["글자만 있는 문서", "웹페이지", "여러 파일을 하나로 묶은 압축 파일", "사진 한 장"], answer: 2 },
       { id: "e7", kind: "radio", q: "7. 메모장에 HTML 코드를 쓰고 'hello.txt'로 저장했다. 더블클릭하면?", opts: ["브라우저에서 웹페이지로 보인다", "메모장으로 열려 코드 글자만 보인다"], answer: 1 },
       { id: "e8", kind: "radio", q: "8. 웹페이지로 열리게 하려면 파일 이름 끝을 무엇으로 바꿔야 할까?", opts: [".hwp", ".pdf", ".zip", ".html"], answer: 3 },
