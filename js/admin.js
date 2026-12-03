@@ -4,6 +4,16 @@ import { loadDeck, ACT, TECH, RESPONDS } from "./deck.js";
 import { SlideView } from "./slide-view.js";
 import { daySwitch } from "./dayswitch.js";
 import { drawResults } from "./results.js";
+// 인증키 미리 채우기: admin.html#key.x1-prompt=...&key.x2-prompt=... 로 열면 이 브라우저에 기억 (저장소·DB에는 안 남음)
+const PRESET_KEYS = (() => {
+  let m = {};
+  try { m = JSON.parse(localStorage.getItem("alh-preset-keys") || "{}"); } catch (e) {}
+  const h = new URLSearchParams(location.hash.slice(1));
+  let got = false;
+  for (const [k, v] of h) if (k.startsWith("key.") && v.trim()) { m[k.slice(4)] = v.trim(); got = true; }
+  if (got) { try { localStorage.setItem("alh-preset-keys", JSON.stringify(m)); } catch (e) {} history.replaceState(null, "", location.pathname + location.search); }
+  return m;
+})();
 import { appOpenBtns, pitchCard } from "./activities.js";
 import { el, $, toast, safeUrl, looseMatch, isCorrect, ringAssign, seededShuffle, nameOnlyKey } from "./ui.js";
 
@@ -126,7 +136,7 @@ function drawCenter() {
   }
   if (def && def.type === "keyprompt") {
     const cur = String((S.sess.keys || {})[id] || "");
-    const inp = el("input", { type: "text", placeholder: def.keyLabel || "공개할 인증키", value: cur, style: "width:320px;font-family:monospace" });
+    const inp = el("input", { type: "text", placeholder: def.keyLabel || "공개할 인증키", value: cur || PRESET_KEYS[id] || "", style: "width:320px;font-family:monospace" });
     a.append(el("b", {}, `인증키 공개: ${def.title}`), inp,
       el("button", { class: "btn " + (cur ? "on" : "primary"), onclick: () => { const v = inp.value.trim(); if (!v) return toast("키를 붙여 넣어 주세요"); sessSet({ keys: { [id]: v } }); } }, cur ? "다시 공개(바꾸기)" : "학생에게 공개"),
       cur ? el("button", { class: "btn", onclick: () => sessSet({ keys: { [id]: deleteField() } }) }, "숨기기") : null);
