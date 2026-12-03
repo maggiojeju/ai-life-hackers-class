@@ -186,3 +186,16 @@ body.admin{background:#F2EFE8}
 .rline{border-top:1px dashed var(--line);padding:6px 0 2px}.rline p{margin:2px 0;font-size:14px}.rline small{color:var(--muted);font-weight:700}
 .rcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;display:flex;flex-direction:column;gap:6px}
 .choices.emo .choice{font-size:22px;padding:4px 10px;min-width:0}
+.codewrap{display:flex;flex-direction:column;gap:8px}
+.codepane{display:grid;grid-template-columns:1fr;gap:10px}
+.codeed{font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.45;white-space:pre;tab-size:2;min-height:260px;resize:vertical}
+.cframe{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff}
+.cframe.live{height:340px}
+.codewrap.full{position:fixed;inset:0;z-index:900;background:var(--cream);padding:14px;overflow:auto}
+.codewrap.full .codepane{grid-template-columns:1fr 1fr;height:calc(100vh - 80px)}
+.codewrap.full .codeed{height:calc(100vh - 130px);font-size:15px}
+.codewrap.full .cframe.live{height:calc(100vh - 130px)}
+.cgallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.cgallery.big{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.cfig{margin:0}.cfig figcaption{font-size:13px;color:var(--muted);font-weight:700}
+.cframe.small{height:200px}.cframe.big{height:260px}

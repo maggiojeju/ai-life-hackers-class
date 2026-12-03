@@ -1,7 +1,7 @@
 // 대시보드와 관리 화면이 함께 쓰는 실시간 결과 그리기
 import { el, safeUrl, isCorrect } from "./ui.js";
 import { ACT, TECH, DATACARDS } from "./deck.js";
-import { drawBars, postNode, dataCardNode, figNode, formCard, cloudNode, reviewsFor, reviewSummary } from "./activities.js";
+import { drawBars, postNode, dataCardNode, figNode, formCard, cloudNode, reviewsFor, reviewSummary, codeGallery } from "./activities.js";
 import { SESSION_ID } from "./config.js";
 
 export const CATS = SESSION_ID === "day1" ? [
@@ -78,6 +78,8 @@ export function drawResults(host, id, docs, ctx) {
     host.appendChild(el("div", { class: "pgallery" }, ...docs.filter((d) => d.data).sort((a, b) => a.no - b.no).map((d) => figNode(d))));
   } else if (T === "form") {
     host.appendChild(el("div", { class: "fwall big" }, ...docs.filter((d) => d.data).sort((a, b) => a.no - b.no).map((d) => formCard(def, d))));
+  } else if (T === "code") {
+    if (!def.from) host.appendChild(codeGallery(docs, true));
   } else if (T === "review") {
     const owners = [...new Set(docs.flatMap((d) => Object.keys(d.data?.r || {})))].sort((a, b) => a - b);
     host.appendChild(el("div", { class: "fwall big" }, ...owners.map((n) => { const got = reviewsFor(docs, n); return el("div", { class: "fcard" }, el("b", {}, `${n}번 웹앱 · 리뷰 ${got.length}`), reviewSummary(def, got), ...got.slice(0, 4).map((x) => el("p", {}, x.good ? "👍 " + x.good : "", x.fix ? el("span", { class: "muted" }, " 🔧 " + x.fix) : null))); })));

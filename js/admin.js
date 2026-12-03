@@ -304,6 +304,7 @@ function drawResp(host) {
     } else if (def.type === "link") cell = link(v.url, v.url);
     else if (def.type === "image") cell = el("div", {}, v.img ? el("img", { src: v.img, style: "max-height:240px" }) : null, v.txt ? el("p", {}, v.txt) : null);
     else if (def.type === "form") cell = def.fields.map((f) => el("div", {}, el("span", { class: "stat" }, f.q.split(/[:?(]/)[0].trim() + ": "), String(f.kind === "radio" ? f.opts[v[f.id]] ?? "" : v[f.id] ?? "")));
+    else if (def.type === "code") cell = v.code ? el("div", {}, el("iframe", { sandbox: "allow-scripts", srcdoc: v.code, style: "width:360px;height:240px;border:1px solid #ddd;border-radius:8px;background:#fff" }), v.txt ? el("p", {}, v.txt) : null) : null;
     else if (def.type === "review") cell = Object.entries(v.r || {}).map(([n, x]) => el("div", {}, el("b", {}, `→ ${n}번 `), (x.e || []).join(""), x.good ? ` 👍 ${x.good}` : "", x.fix ? ` 🔧 ${x.fix}` : ""));
     else if (def.type === "words") cell = (v.words || []).join(", ");
     else if (def.type === "answer") cell = "응답한 설문: " + (v.done || []).join(", ");

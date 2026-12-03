@@ -675,6 +675,69 @@ R.review = (body, ctx, def) => {
   return () => { u1(); u2(); };
 };
 
+// ---------- 웹앱 안에서 바로 HTML 고치기 ----------
+// 학생이 쓴 코드는 항상 sandbox iframe(스크립트만 허용, 같은 출처 아님)에서만 실행합니다.
+export function codeFrame(code, cls) {
+  const f = el("iframe", { class: cls || "cframe", sandbox: "allow-scripts", title: "미리보기" });
+  f.srcdoc = code || "";
+  return f;
+}
+function codeCard(r, big) {
+  const f = codeFrame(r.data.code, big ? "cframe big" : "cframe small");
+  const box = el("figure", { class: "cfig" }, f, el("figcaption", {}, `${r.no}번`, r.data.txt ? el("span", { class: "ftxt" }, r.data.txt) : null));
+  return box;
+}
+export function codeGallery(docs, big) {
+  return el("div", { class: "cgallery" + (big ? " big" : "") }, ...docs.filter((r) => typeof r.data?.code === "string").sort((a, b) => a.no - b.no).map((r) => codeCard(r, big)));
+}
+R.code = (body, ctx, def) => {
+  if (def.from) {
+    const g = el("div", {});
+    body.append(el("p", { class: "muted" }, "친구들이 제출한 화면이에요. 직접 눌러 볼 수도 있어요."), g);
+    return onSnapshot(respCol(def.from), (qs) => { g.innerHTML = ""; g.appendChild(codeGallery(qs.docs.map((d) => d.data()))); });
+  }
+  let unsub = () => {};
+  const key = `alh-code-${ctx.id}`;
+  const wrap = el("div", { class: "codewrap" });
+  const ta = el("textarea", { class: "codeed", spellcheck: "false", rows: 16, disabled: !ctx.open() });
+  const prev = codeFrame("", "cframe live");
+  let starter = def.text || "";
+  let timer = 0;
+  const run = () => { prev.srcdoc = ta.value; try { localStorage.setItem(key, ta.value); } catch {} };
+  ta.oninput = () => { clearTimeout(timer); timer = setTimeout(run, 400); };
+  ta.onkeydown = (e) => { if (e.key === "Tab") { e.preventDefault(); const p = ta.selectionStart; ta.setRangeText("  ", p, ta.selectionEnd, "end"); ta.oninput(); } };
+  const full = el("button", { class: "btn ghost", type: "button" }, "⛶ 크게 보기");
+  full.onclick = () => { wrap.classList.toggle("full"); full.textContent = wrap.classList.contains("full") ? "✕ 작게 보기" : "⛶ 크게 보기"; };
+  const reset = el("button", { class: "btn ghost", type: "button" }, "↺ 처음 코드로");
+  reset.onclick = () => { if (confirm("고친 내용을 지우고 처음 코드로 돌릴까요?")) { ta.value = starter; run(); } };
+  const tools = el("div", { class: "foot" }, full, reset, ...(def.links || []).map(([t, u]) => el("a", { class: "btn ghost", href: u, target: "_blank", rel: "noopener" }, t + " ↗")));
+  wrap.append(tools, el("div", { class: "codepane" }, el("div", {}, el("p", { class: "q" }, "✏️ 코드 (고치면 바로 오른쪽·아래에 반영)"), ta), el("div", {}, el("p", { class: "q" }, "👀 미리보기"), prev)));
+  body.appendChild(wrap);
+  let txt = null;
+  if (def.text2) { txt = el("input", { type: "text", maxlength: 200, disabled: !ctx.open(), placeholder: def.text2.ph || "" }); body.appendChild(el("div", { class: "item" }, el("p", { class: "q" }, def.text2.q), txt)); }
+  const getStarter = def.file ? fetch(def.file).then((r) => r.text()) : Promise.resolve(def.fromPre ? (ctx.slide.pre || "") : starter);
+  Promise.all([getStarter.catch(() => ""), loadMine(ctx)]).then(([st, mine]) => {
+    starter = st;
+    let draft = null; try { draft = localStorage.getItem(key); } catch {}
+    ta.value = draft != null ? draft : (mine && mine.data && mine.data.code) || starter;
+    if (txt) txt.value = (mine && mine.data && mine.data.txt) || "";
+    run();
+    body.appendChild(footer(ctx, "내 화면 제출", async () => {
+      if (!ta.value.trim()) { toast("코드가 비어 있어요"); return false; }
+      if (ta.value.length > 60000) { toast("코드가 너무 길어요"); return false; }
+      const data = { code: ta.value };
+      if (txt) data.txt = txt.value.trim();
+      await save(ctx, data);
+    }, !!mine));
+    if (def.gallery) {
+      const g = el("div", {});
+      body.append(el("p", { class: "q", style: "margin-top:14px" }, def.galleryTitle || "친구들의 화면"), g);
+      unsub = onSnapshot(respCol(ctx.id), (qs) => { g.innerHTML = ""; g.appendChild(codeGallery(qs.docs.map((d) => d.data()).filter((r) => String(r.no) !== String(ctx.no)))); });
+    }
+  });
+  return () => { unsub(); clearTimeout(timer); };
+};
+
 // ---------- 게임 ----------
 R.game = (body, ctx) => {
   const rec = el("p", { class: "good" }, "");

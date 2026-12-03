@@ -50,18 +50,22 @@ export const ACT2 = {
       { id: "w9", kind: "radio", q: "9. 인터넷과 웹은 같은 말이다.", opts: ["O", "X"], answer: 1 }
     ]
   },
-  "h-tags": { type: "copy", title: "실습 2 · 태그 넣은 코드 복사", links: [] },
-  "h-color": {
-    type: "copy", title: "실습 3 · 인사하는 고양이 코드", file: "assets/day2/hello-cat.html",
-    links: [["색상표 열기", "https://wepplication.github.io/tools/colorPicker/"], ["완성 예시 보기", "assets/day2/hello-cat.html"]]
+  "h-notepad": {
+    type: "code", title: "실습 1 · 바로 써 보는 웹페이지", text: "여기에 아무 말이나 자유롭게 써 보세요.\n줄을 바꿔도 화면에서는 한 줄로 붙어 나올까요?\n"
   },
-  "h-color-up": { type: "image", title: "실습 3 · 내 고양이 화면 올리기", label: "브라우저 화면 캡처 (Windows: Win + Shift + S)", gallery: true, galleryTitle: "친구들의 고양이 (누르면 크게)" },
+  "h-tags": { type: "code", title: "실습 2 · 태그 넣어 보기", fromPre: true, gallery: true, galleryTitle: "친구들의 웹페이지" },
+  "h-color": {
+    type: "code", title: "실습 3 · 인사하는 고양이 색칠하기", file: "assets/day2/hello-cat.html", gallery: true, galleryTitle: "친구들의 고양이",
+    links: [["색상표 열기", "https://wepplication.github.io/tools/colorPicker/"]]
+  },
+  "h-color-up": { type: "image", title: "(선택) 내 고양이 화면 캡처 올리기", label: "브라우저 화면 캡처 (Windows: Win + Shift + S)", gallery: true, galleryTitle: "친구들의 고양이 (누르면 크게)" },
   "h-clicker": {
-    type: "copy", title: "실습 4 · 귤 따기 클리커 코드", file: "assets/day2/clicker.html",
-    links: [["원본 게임 해 보기", "assets/day2/clicker.html"], ["색상표 열기", "https://wepplication.github.io/tools/colorPicker/"]]
+    type: "code", title: "실습 4 · 귤 따기 클리커 고치기", file: "assets/day2/clicker.html", gallery: true, galleryTitle: "친구들의 클리커",
+    text2: { q: "무엇을 바꿨나요? (한 번 누를 때 점수, 목표, 색 등)", ph: "예: 한 번에 +5, 목표 100개, 배경은 하늘색" },
+    links: [["색상표 열기", "https://wepplication.github.io/tools/colorPicker/"]]
   },
   "h-clicker-up": {
-    type: "image", title: "실습 4 · 내 클리커 올리기", label: "고친 클리커 화면 캡처", gallery: true, galleryTitle: "친구들의 클리커",
+    type: "image", title: "(선택) 내 클리커 화면 캡처 올리기", label: "고친 클리커 화면 캡처", gallery: true, galleryTitle: "친구들의 클리커",
     text: { q: "무엇을 바꿨나요? (한 번 누를 때 점수, 목표, 색 등)", ph: "예: 한 번에 +5, 목표 100개, 배경은 하늘색" }
   },
 
