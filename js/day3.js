@@ -190,7 +190,7 @@ export const ACT3 = {
   },
   "x4-prompt": {
     type: "copy", title: "실습 4 · 진로상담 예약 앱 (Apps Script)", text: P_BOOK,
-    links: [["새 Google 시트", "https://sheets.new"], ["Gemini 열기", "https://gemini.google.com"]]
+    links: [["상담 예약 앱 예시 열기", "https://script.google.com/macros/s/AKfycbwt0pLm0smsyzrwe8q40RivOLgrYtyQVNXwqLY5qGR3LnZL25FylXCETrBsVp-6wgWBOg/exec"], ["새 Google 시트", "https://sheets.new"], ["Gemini 열기", "https://gemini.google.com"]]
   },
   "x4-share": {
     type: "link", title: "실습 4 · 상담 예약 앱 주소 제출", label: "Apps Script 웹 앱 주소 (https://script.google.com/macros/s/.../exec)",
