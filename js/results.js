@@ -87,6 +87,17 @@ export function drawResults(host, id, docs, ctx) {
     });
   } else if (T === "link") {
     host.appendChild(el("div", { class: "gallery" }, ...linkGallery(docs)));
+    if (def.reviewAs) {
+      const tok = (host._tok = (host._tok || 0) + 1);
+      getDocs(respColAt(SESSION_ID, def.reviewAs)).then((qs) => {
+        if (host._tok !== tok) return;
+        const rd = qs.docs.map((x) => x.data());
+        const rows = docs.filter((d) => d.data).map((d) => ({ no: String(d.no || d.id), got: reviewsFor(rd, d.no || d.id) })).sort((a, b) => a.no - b.no);
+        host.appendChild(el("h3", {}, `💌 친구 리뷰 (모두 ${rd.reduce((n, r) => n + Object.keys((r.data && r.data.r) || {}).length, 0)}개)`));
+        host.appendChild(el("div", { class: "posts" }, ...rows.map((x) => el("div", { class: "post" }, el("b", {}, `${x.no}번 앱 · 리뷰 ${x.got.length}개`),
+          ...x.got.slice(0, 4).map((g) => el("p", { class: "pbody" }, `${(g.e || []).join("")} ${g.good || ""}${g.fix ? " / 🔧 " + g.fix : ""}`))))));
+      });
+    }
   } else if (T === "image") {
     host.appendChild(el("div", { class: "pgallery" }, ...figList(docs)));
   } else if (T === "form") {
