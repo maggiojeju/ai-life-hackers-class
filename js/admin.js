@@ -146,12 +146,10 @@ function drawCenter() {
     const kno = (S.sess.kahoot || {})[id] || "";
     const kin = el("input", { type: "number", min: "1", placeholder: "카훗 1등 번호", value: kno, style: "width:130px" });
     const stBtn = (n, t) => el("button", { class: "btn " + (st === n ? "on" : st < n ? "primary" : ""), onclick: () => sessSet({ phase: { [id]: n } }) }, t);
-    a.append(el("b", {}, `활동: ${def.title}`),
-      stBtn(1, "① 오늘 3명 공개"),
-      kin, el("button", { class: "btn", onclick: () => { const v = String(kin.value || "").trim(); sessSet({ kahoot: { [id]: /^\d+$/.test(v) ? v : deleteField() } }); } }, "번호 저장"),
-      stBtn(2, "② 카훗 1명 공개"),
-      stBtn(3, "③ 3일 합산 2명 공개"),
-      el("button", { class: "btn", onclick: () => sessSet({ phase: { [id]: deleteField() } }) }, "모두 숨기기"),
+    const kSave = el("button", { class: "btn", onclick: () => { const v = String(kin.value || "").trim(); sessSet({ kahoot: { [id]: /^\d+$/.test(v) ? v : deleteField() } }); } }, "번호 저장");
+    a.append(...(def.fakeOnly ? [el("b", {}, `활동: ${def.title}`)] : def.kahootOnly ? [el("b", {}, `활동: ${def.title}`), kin, kSave, stBtn(2, "🎯 카훗 1등 공개")] : def.noKahoot ? [el("b", {}, `활동: ${def.title}`), stBtn(1, "① 오늘 3명 공개"), stBtn(3, "② 3일 합산 2명 공개")] : [el("b", {}, `활동: ${def.title}`),
+      stBtn(1, "① 오늘 3명 공개"), kin, kSave, stBtn(2, "② 카훗 1명 공개"), stBtn(3, "③ 3일 합산 2명 공개")]),
+      def.fakeOnly ? null : el("button", { class: "btn", onclick: () => sessSet({ phase: { [id]: deleteField() } }) }, "모두 숨기기"),
       def.fakeFrom ? el("button", { class: "btn " + ((S.sess.reveal || {})[id] ? "on" : "primary"), onclick: () => sessSet({ reveal: { [id]: (S.sess.reveal || {})[id] ? deleteField() : true } }) }, (S.sess.reveal || {})[id] ? "가짜뉴스 상 숨기기" : "🚨 가짜뉴스 대회 상 공개") : null);
   }
   const bv = $("#bvctrl"); bv.innerHTML = "";

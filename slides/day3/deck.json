@@ -41,12 +41,13 @@
   "pitch",
   "pitch-nlm",
   "postsurvey",
+  "kahoot",
+  "awards",
   "face-real",
   "fake-why",
   "fake-post",
   "fake-vote",
-  "kahoot",
-  "awards",
+  "awards2",
   "end"
  ],
  "sections": {
@@ -59,12 +60,12 @@
    "start": "api-what"
   },
   "s2": {
-   "description": "3교시 · 앱 고치기·리뷰·발표 (약 45분): 프롬프트 틀로 앱 고치기 10분, 제출, 친구 앱 리뷰, 리뷰 보고 고칠 점 적기, 발표 자료(리뷰 반영 포함)·발표, 시간 되면 사후 설문",
+   "description": "3교시 · 앱 고치기·리뷰·발표 (약 45분): 프롬프트 틀로 앱 고치기, 제출, 친구 앱 리뷰, 리뷰 보고 고칠 점 적기, 발표 자료·발표, 사후 설문, 카훗, 시상식",
    "start": "x5-tpl"
   },
   "s3": {
-   "description": "4교시 · 인공지능 윤리 (약 45분): (못 했으면) 사후 설문, Which Face Is Real 체험, 생성형 AI와 가짜뉴스, 역대급 가짜뉴스 대회(사례 올리기·투표), 카훗, 시상식",
-   "start": "postsurvey"
+   "description": "4교시 · 인공지능 윤리: Which Face Is Real 체험, 생성형 AI와 가짜뉴스, 역대급 가짜뉴스 대회(사례 올리기·투표), 가짜뉴스 대회 시상",
+   "start": "face-real"
   }
  }
 }

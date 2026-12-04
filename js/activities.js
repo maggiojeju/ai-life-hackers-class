@@ -1119,13 +1119,19 @@ export function awardsNode(rows, stage, kahootNo, opt = {}) {
   if (opt.fake) box.append(el("h3", { class: "awh" }, "🚨 역대급 가짜뉴스 대회 상"), opt.fake.length ? el("div", { class: "awards" }, ...opt.fake.map((f, i) => el("div", { class: "award" },
     el("span", { class: "md" }, medal(opt.fake.findIndex((x) => x.n === f.n))), el("b", {}, `${f.no}번`), el("span", {}, `${f.n}표`), el("small", {}, f.title || "")))) : el("p", { class: "muted" }, "아직 투표가 없어요."));
   if (!stage) return box;
+  if (opt.kahootOnly) {
+    const k = kahootNo ? String(kahootNo) : "";
+    box.append(el("h3", { class: "awh" }, "🎯 카훗 최다 정답 상 (1명)"),
+      k ? el("div", { class: "awards" }, el("div", { class: "award" }, el("span", { class: "md" }, "🎯"), el("b", {}, `${k}번`), el("span", {}, "카훗 1등"))) : el("p", { class: "muted" }, "선생님이 번호를 입력하면 나와요."));
+    return box;
+  }
   const fx = opt.fixedToday;
   const today = fx ? fx.map(([no, v]) => Object.assign({ no: String(no), day1: 0, day2: 0, day3: 0 }, rows.find((r) => r.no === String(no)) || {}, { day3: v })) : topN(rows, "day3", 3);
   const used = new Set(today.map((r) => r.no));
   const k = kahootNo ? String(kahootNo) : "";
   if (k) used.add(k);
   if (stage >= 1) box.append(el("h3", { class: "awh" }, "🔥 오늘 열심히 상 (3위까지, 동점 포함)"), today.length ? awardCards(today, "day3", "점") : el("p", { class: "muted" }, "아직 오늘 기록이 없어요."));
-  if (stage >= 2) box.append(el("h3", { class: "awh" }, "🎯 카훗 최다 정답 상 (1명)"),
+  if (stage >= 2 && !opt.noKahoot) box.append(el("h3", { class: "awh" }, "🎯 카훗 최다 정답 상 (1명)"),
     k ? el("div", { class: "awards" }, el("div", { class: "award" }, el("span", { class: "md" }, "🎯"), el("b", {}, `${k}번`), el("span", {}, "카훗 1등"))) : el("p", { class: "muted" }, "카훗이 끝나면 선생님이 입력해요."));
   if (stage >= 3) {
     const tot = topN(rows.filter((r) => !used.has(r.no)), "total", 2);
