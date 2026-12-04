@@ -283,8 +283,10 @@ export const ACT3 = {
   },
   "x4-share": {
     type: "link", title: "실습 4 · 상담 예약 앱 주소 제출", label: "Apps Script 웹 앱 주소 (https://script.google.com/macros/s/.../exec)",
-    match: /^https:\/\/script\.google\.com\//, gallery: true, galleryTitle: "친구들의 예약 앱 (눌러서 예약해 보기)"
+    match: /^https:\/\/script\.google\.com\//, gallery: true, galleryTitle: "친구들의 예약 앱 (눌러서 예약해 보기)",
+    reviewAs: "x4-review", reviewTitle: "👇 친구 예약 앱에 예약해 보고 바로 리뷰 남기기"
   },
+  "x4-review": { type: "review", title: "친구 예약 앱 리뷰", from: "x4-share", count: 2, emojis: ["👍", "😍", "🤩", "💡", "😂", "🔧"] },
   "x5-tpl": {
     type: "copy", title: "실습 5 · 내 웹앱 고치기 프롬프트 틀", texts: [
       ["① API로 받아오기 틀", T_API],

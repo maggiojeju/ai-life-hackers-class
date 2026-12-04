@@ -522,7 +522,12 @@ R.link = (body, ctx, def) => {
       const data = {}; if (u) data.url = u; if (code) data.code = code;
       await save(ctx, data);
     }, !!mine));
-    if (def.gallery) {
+    if (def.reviewAs && ACT[def.reviewAs]) {
+      const sub = el("div", { class: "item" });
+      body.append(el("p", { class: "q", style: "margin-top:16px" }, def.reviewTitle || "친구 앱 써 보고 바로 리뷰 남기기"), sub);
+      const stop = R.review(sub, { ...ctx, id: def.reviewAs }, ACT[def.reviewAs]);
+      const prev = unsub; unsub = () => { prev(); stop && stop(); };
+    } else if (def.gallery) {
       const g = el("div", { class: "gallery" });
       body.append(el("p", { class: "q" }, def.galleryTitle || "친구들의 인포그래픽"), g);
       let sig = null;
@@ -760,9 +765,9 @@ R.review = (body, ctx, def) => {
   };
   const paintRecv = () => {
     recv.innerHTML = "";
-    if (!links[String(ctx.no)]) { recv.appendChild(el("p", { class: "muted" }, "내 웹앱 링크를 실습 10에서 제출하면 친구들의 리뷰가 여기에 모여요.")); return; }
+    if (!links[String(ctx.no)]) { recv.appendChild(el("p", { class: "muted" }, "내 앱 링크를 제출하면 친구들의 리뷰가 여기에 모여요.")); return; }
     const got = reviewsFor(docs, ctx.no);
-    recv.append(el("p", { class: "q" }, `💌 내 웹앱이 받은 리뷰 ${got.length}개`), reviewSummary(def, got),
+    recv.append(el("p", { class: "q" }, `💌 내 앱이 받은 리뷰 ${got.length}개`), reviewSummary(def, got),
       ...got.map((x) => el("div", { class: "rline" }, el("small", {}, `${x.by}번 ${(x.e || []).join("")}`), x.good ? el("p", {}, "👍 " + x.good) : null, x.fix ? el("p", {}, "🔧 " + x.fix) : null)));
   };
   const paint = () => {
