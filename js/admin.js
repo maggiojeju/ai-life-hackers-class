@@ -151,7 +151,8 @@ function drawCenter() {
       kin, el("button", { class: "btn", onclick: () => { const v = String(kin.value || "").trim(); sessSet({ kahoot: { [id]: /^\d+$/.test(v) ? v : deleteField() } }); } }, "번호 저장"),
       stBtn(2, "② 카훗 1명 공개"),
       stBtn(3, "③ 3일 합산 2명 공개"),
-      el("button", { class: "btn", onclick: () => sessSet({ phase: { [id]: deleteField() } }) }, "모두 숨기기"));
+      el("button", { class: "btn", onclick: () => sessSet({ phase: { [id]: deleteField() } }) }, "모두 숨기기"),
+      def.fakeFrom ? el("button", { class: "btn " + ((S.sess.reveal || {})[id] ? "on" : "primary"), onclick: () => sessSet({ reveal: { [id]: (S.sess.reveal || {})[id] ? deleteField() : true } }) }, (S.sess.reveal || {})[id] ? "가짜뉴스 상 숨기기" : "🚨 가짜뉴스 대회 상 공개") : null);
   }
   const bv = $("#bvctrl"); bv.innerHTML = "";
   const curMode = S.sess.boardView?.mode || "auto";

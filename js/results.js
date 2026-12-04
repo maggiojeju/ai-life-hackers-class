@@ -133,10 +133,17 @@ export function drawResults(host, id, docs, ctx) {
     host.appendChild(pitchGallery(docs));
   } else if (T === "awards") {
     const stage = ctx.peek ? 3 : Number(ctx.phase) || 0;
-    if (!stage) { host.appendChild(el("p", { style: "font-size:30px;color:#5A6476" }, "🥁 두구두구… 선생님이 곧 공개해요")); return; }
-    head.appendChild(el("p", { style: "font-size:20px;color:#5A6476" }, "웹앱에 낸 활동 수로 셌어요 (리뷰·친구 설문 응답은 한 건에 1점, 활동마다 최대 5점)"));
+    const fakeOn = ctx.peek || rev;
+    if (!stage && !fakeOn) { host.appendChild(el("p", { style: "font-size:30px;color:#5A6476" }, "🥁 두구두구… 선생님이 곧 공개해요")); return; }
+    head.appendChild(el("p", { style: "font-size:20px;color:#5A6476" }, "웹앱에 낸 활동 수로 셌어요 (가짜뉴스 대회는 따로 시상)"));
     const tok = (host._tok = (host._tok || 0) + 1);
-    computeAwards().then((rows) => { if (host._tok === tok) host.appendChild(awardsNode(rows, stage, ctx.kahoot)); });
+    const fakeP = fakeOn && def.fakeFrom ? Promise.all([getDocs(respColAt(SESSION_ID, def.fakeFrom)), getDocs(respColAt(SESSION_ID, def.fakeVote))]).then(([pq, vq]) => {
+      const cnt = {}; vq.docs.forEach((x) => { const p = x.data().data?.pick; if (p) cnt[p] = (cnt[p] || 0) + 1; });
+      const rows = pq.docs.map((x) => x.data()).filter((r) => r.data).map((r) => ({ no: String(r.no), n: cnt[String(r.no)] || 0, title: r.data.title })).filter((r) => r.n > 0).sort((a, b) => b.n - a.n);
+      if (!rows.length) return [];
+      const cut = rows[Math.min(def.fakeCount || 1, rows.length) - 1].n; return rows.filter((r) => r.n >= cut);
+    }) : Promise.resolve(null);
+    Promise.all([stage ? computeAwards() : Promise.resolve([]), fakeP]).then(([rows, fake]) => { if (host._tok === tok) host.appendChild(awardsNode(rows, stage, ctx.kahoot, { fixedToday: def.fixedToday, fake })); });
   } else if (T === "links") {
     host.appendChild(el("div", { class: "links" }, ...def.links.map(([t, u]) => el("p", { style: "font-size:28px;font-weight:900;margin:6px 0" }, t + " · " + u.replace(/^https:\/\/(www\.)?/, "")))));
   }
