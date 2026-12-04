@@ -348,7 +348,7 @@ export const ACT3 = {
     ]
   },
   "face-real": { type: "links", title: "어느 얼굴이 진짜일까?", links: [["Which Face Is Real 열기", "https://www.whichfaceisreal.com"]] },
-  "fake-post": { type: "fakepost", title: "역대급 생성형 AI 가짜뉴스 대회 · 사례 올리기", noScore: true },
+  "fake-post": { type: "fakepost", title: "역대급 생성형 AI 가짜뉴스 대회 · 사례 올리기", noScore: true, voteAs: "fake-vote" },
   "fake-vote": { type: "fakevote", title: "역대급 가짜뉴스 투표", from: "fake-post", noScore: true },
   "kahoot": { type: "links", title: "카훗", links: [["kahoot.it 열기", "https://kahoot.it"]] },
   "awards": { type: "awards", title: "시상식 · 성실상·카훗", fixedToday: [["3", 13], ["10", 13], ["7", 11], ["22", 11]] },

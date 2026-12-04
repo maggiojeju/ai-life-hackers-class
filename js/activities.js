@@ -450,6 +450,13 @@ R.fakepost = (body, ctx, def) => {
       const data = { title: title.value.trim(), what: what.value.trim(), harm: harm.value.trim() }; if (u) data.url = u;
       await save(ctx, data);
     }, !!mine));
+    if (def.voteAs && ACT[def.voteAs]) {
+      const sub = el("div", {});
+      body.append(el("p", { class: "q", style: "margin-top:16px" }, "👇 친구들이 올린 사례 · 가장 '역대급'인 사례에 바로 투표해요"), sub);
+      const stop = R.fakevote(sub, { ...ctx, id: def.voteAs, open: () => true }, ACT[def.voteAs]);
+      unsub = () => stop && stop();
+      return;
+    }
     const g = el("div", { class: "posts fakes" });
     body.append(el("p", { class: "q" }, "친구들이 올린 사례"), g);
     unsub = onSnapshot(respCol(ctx.id), (qs) => {
