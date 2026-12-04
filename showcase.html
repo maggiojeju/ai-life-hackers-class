@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 라이프 해커스 학생 작품</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#1B2A57; --orange:#E8742A; --cream:#FBF8F2; --line:#E6E0D4; --ink:#1B2238; --muted:#5A6275; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:'Noto Sans KR',sans-serif; background:var(--cream); color:var(--ink); word-break:keep-all; }
+  header { background:var(--navy); color:#fff; padding:28px 16px 0; }
+  .wrap { max-width:1180px; margin:0 auto; }
+  header .k { color:var(--orange); font-weight:700; font-size:14px; margin:0; }
+  header h1 { margin:6px 0 6px; font-size:28px; font-weight:900; }
+  header p.sub { margin:0 0 18px; color:#C9D2E8; font-size:14px; line-height:1.6; }
+  nav { display:flex; gap:4px; overflow-x:auto; }
+  nav button { flex:none; border:0; background:transparent; color:#C9D2E8; font:inherit; font-weight:700; font-size:15px; padding:12px 16px; border-radius:10px 10px 0 0; cursor:pointer; }
+  nav button[aria-selected="true"] { background:var(--cream); color:var(--navy); }
+  main { padding:20px 16px 48px; }
+  .intro { font-size:14px; color:var(--muted); line-height:1.7; margin:0 0 16px; }
+  h2 { font-size:18px; margin:24px 0 10px; color:var(--navy); }
+  h2 small { font-weight:400; color:var(--muted); font-size:13px; margin-left:6px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }
+  .thumb { aspect-ratio:4/3; background:#EEF0F5; display:flex; align-items:center; justify-content:center; color:#9AA1B2; font-size:13px; overflow:hidden; }
+  .thumb img { width:100%; height:100%; object-fit:cover; object-position:top; display:block; }
+  .body { padding:12px 14px 14px; display:flex; flex-direction:column; gap:6px; flex:1; }
+  .no { font-size:12px; color:var(--orange); font-weight:700; }
+  .name { font-size:16px; font-weight:900; margin:0; }
+  .desc { font-size:13px; color:var(--muted); line-height:1.55; margin:0; flex:1; }
+  .data { font-size:12px; background:#F1F3F9; color:var(--navy); border-radius:6px; padding:4px 8px; align-self:flex-start; }
+  .open { margin-top:4px; display:inline-block; text-align:center; background:var(--navy); color:#fff; text-decoration:none; font-weight:700; font-size:14px; padding:9px 12px; border-radius:8px; }
+  .open:hover { background:#24366B; }
+  .closed { margin-top:4px; font-size:12px; color:#A8442A; background:#FBEDE7; border-radius:8px; padding:8px 10px; }
+  .gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:14px; }
+  .gallery button { border:1px solid var(--line); background:#fff; border-radius:12px; padding:0; cursor:pointer; text-align:left; font:inherit; overflow:hidden; }
+  .gallery img { width:100%; aspect-ratio:9/14; object-fit:cover; object-position:top; display:block; }
+  .gallery span { display:block; padding:8px 10px 10px; font-size:13px; line-height:1.45; color:var(--ink); }
+  .gallery b { color:var(--orange); font-size:12px; display:block; }
+  dialog { border:0; padding:0; background:transparent; max-width:96vw; max-height:96vh; }
+  dialog::backdrop { background:rgba(10,15,30,.85); }
+  dialog img { max-width:96vw; max-height:88vh; display:block; border-radius:8px; }
+  dialog p { color:#fff; margin:8px 0 0; font-size:14px; }
+  dialog form { position:fixed; top:12px; right:16px; }
+  dialog form button { background:#fff; border:0; border-radius:20px; padding:8px 14px; font:inherit; font-weight:700; cursor:pointer; }
+  footer { text-align:center; font-size:12px; color:var(--muted); padding:0 16px 32px; line-height:1.7; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="k">제주대학교사범대학부설중학교 3학년 6반 · 2026년 12월 2~4일</p>
+    <h1>AI 라이프 해커스 학생 작품</h1>
+    <p class="sub">공공데이터와 생성형 AI로 우리 주변 문제를 해결하는 3일 과정에서 학생들이 만든 웹앱과 설문 인포그래픽입니다.</p>
+    <nav role="tablist">
+      <button role="tab" data-tab="d2" aria-selected="true">2일차 웹앱</button>
+      <button role="tab" data-tab="d3" aria-selected="false">3일차 웹앱</button>
+      <button role="tab" data-tab="info" aria-selected="false">설문 인포그래픽</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section id="d2">
+    <p class="intro">학생이 직접 고른 문제를 Gemini Canvas로 만든 웹앱입니다. 외부 데이터나 저장 없이 화면 안에서만 동작합니다.</p>
+    <div class="cards" data-g="d2"></div>
+  </section>
+  <section id="d3" hidden>
+    <p class="intro">외부 데이터를 불러오거나 입력한 내용을 저장하도록 업그레이드한 웹앱입니다.</p>
+    <h2>Google 시트에 저장하는 예약 웹앱 <small>Apps Script</small></h2>
+    <div class="cards" data-g="d3a"></div>
+    <h2>외부 데이터를 불러오는 웹앱 <small>기상청·NEIS API</small></h2>
+    <div class="cards" data-g="d3w"></div>
+  </section>
+  <section id="info" hidden>
+    <p class="intro">1일차에 학생이 Google 설문을 직접 만들어 친구들의 응답을 받고, 응답 시트를 NotebookLM에 넣어 만든 인포그래픽입니다. 누르면 크게 보입니다.</p>
+    <div class="gallery"></div>
+  </section>
+</main>
+<dialog id="viewer"><form method="dialog"><button>닫기</button></form><img alt=""><p></p></dialog>
+<footer>학생은 수업 웹앱에 스스로 적은 번호로만 표시했습니다.<br>링크 상태는 2026년 12월 4일에 확인했습니다. 학생이 공유 설정을 바꾸면 열리지 않을 수 있습니다.</footer>
+<script>
+  const el = (tag, attrs = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    kids.flat().forEach((k) => k != null && n.append(k));
+    return n;
+  };
+  function card(a) {
+    const thumb = el("div", { class: "thumb" }, a.thumb ? el("img", { src: a.thumb, alt: a.name + " 화면", loading: "lazy" }) : "화면 캡처 없음");
+    const action = a.url
+      ? el("a", { class: "open", href: a.url, target: "_blank", rel: "noopener" }, "웹앱 열기")
+      : el("div", { class: "closed" }, a.status);
+    return el("article", { class: "card" }, thumb,
+      el("div", { class: "body" },
+        el("span", { class: "no" }, "학생 " + a.no),
+        el("h3", { class: "name" }, a.name),
+        el("p", { class: "desc" }, a.desc),
+        el("span", { class: "data" }, "데이터: " + a.data),
+        action));
+  }
+  fetch("showcase/data.json").then((r) => r.json()).then(({ apps, info }) => {
+    document.querySelectorAll(".cards").forEach((box) => {
+      apps.filter((a) => a.g === box.dataset.g)
+        .sort((x, y) => (!!y.url - !!x.url) || x.no - y.no)
+        .forEach((a) => box.append(card(a)));
+    });
+    const dlg = document.getElementById("viewer");
+    const gal = document.querySelector(".gallery");
+    info.forEach((i) => {
+      const b = el("button", { type: "button" }, el("img", { src: i.img, alt: i.title, loading: "lazy" }), el("span", {}, el("b", {}, "학생 " + i.no), i.title));
+      b.onclick = () => { dlg.querySelector("img").src = i.img; dlg.querySelector("p").textContent = "학생 " + i.no + " · " + i.title; dlg.showModal(); };
+      gal.append(b);
+    });
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  });
+  document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll("nav button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+    ["d2", "d3", "info"].forEach((id) => (document.getElementById(id).hidden = id !== b.dataset.tab));
+    scrollTo(0, 0);
+  }));
+</script>
+</body>
+</html>
