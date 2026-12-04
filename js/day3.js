@@ -229,6 +229,12 @@ export const ACT3 = {
     links: [["Gemini 열기", "https://gemini.google.com"], ["NEIS 교육정보 개방 포털", "https://open.neis.go.kr/portal/mainPage.do"]],
     note: "학교 이름 칸에 '제주대학교사범대학부설중학교'를 넣어 보세요. 화면이 하얗거나 오류가 나면 Canvas에 \"오류를 고쳐 줘\"라고 보내요."
   },
+  "x1-share": {
+    type: "link", title: "실습 1 · 내 급식·시간표 웹앱 제출", allowCode: true,
+    label: "내 급식·시간표 웹앱 링크 (Gemini 공유 링크)",
+    codeLabel: "공유 링크를 못 만들었으면: 코드를 붙여 넣거나 HTML 파일을 올려요",
+    gallery: true, galleryTitle: "친구들의 급식·시간표 웹앱 (눌러서 열기)"
+  },
   "api-quiz": {
     type: "quiz", title: "API 이해 퀴즈", items: [
       { id: "a1", kind: "radio", q: "1. API를 가장 잘 설명한 것은?", opts: ["프로그램끼리 정해진 방식으로 데이터를 주고받는 창구", "인터넷을 빠르게 해 주는 장치", "웹페이지를 꾸미는 언어", "앱을 설치하는 프로그램"], answer: 0 },
@@ -243,6 +249,12 @@ export const ACT3 = {
     type: "keyprompt", title: "실습 2 · 기상청 날씨로 준비물 알림 웹앱", text: P_WEATHER, keyLabel: "기상청 단기예보 인증키 (Decoding)",
     links: [["날씨 웹앱 예시 열기", "https://share.gemini.google/o5jYDNzhgpoN"], ["Gemini 열기", "https://gemini.google.com"], ["공공데이터포털", "https://www.data.go.kr"]],
     note: "기상청 서버가 Canvas에서 막히면 앱이 알아서 Open-Meteo로 바꿔요. 화면 아래 '데이터 출처'를 확인해 보세요."
+  },
+  "x2-share": {
+    type: "link", title: "실습 2 · 내 날씨 준비물 웹앱 제출", allowCode: true,
+    label: "내 날씨 준비물 웹앱 링크 (Gemini 공유 링크)",
+    codeLabel: "공유 링크를 못 만들었으면: 코드를 붙여 넣거나 HTML 파일을 올려요",
+    gallery: true, galleryTitle: "친구들의 날씨 준비물 웹앱 (눌러서 열기)"
   },
   "x3-prompt": {
     type: "copy", title: "실습 3 · 내려받은 공공데이터로 웹앱 만들기", texts: [
