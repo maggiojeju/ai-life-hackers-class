@@ -1,7 +1,7 @@
 // 대시보드와 관리 화면이 함께 쓰는 실시간 결과 그리기
 import { el, safeUrl, isCorrect } from "./ui.js";
 import { ACT, TECH, DATACARDS } from "./deck.js";
-import { drawBars, postNode, dataCardNode, figNode, figList, formCard, cloudNode, reviewsFor, reviewSummary, codeGallery, linkGallery, showcaseNode, pitchGallery, computeAwards, awardsNode } from "./activities.js";
+import { drawBars, postNode, dataCardNode, figNode, figList, formCard, cloudNode, reviewsFor, reviewSummary, codeGallery, linkGallery, showcaseNode, pitchGallery, computeAwards, awardsNode, fakeNode } from "./activities.js";
 import { getDocs, respColAt } from "./fb.js";
 import { SESSION_ID } from "./config.js";
 
@@ -22,7 +22,7 @@ export function drawResults(host, id, docs, ctx) {
   if (!["links", "copy", "datacards", "showcase", "keyprompt", "awards"].includes(def.type)) head.appendChild(el("p", { class: "big" }, `${n}`, el("small", { style: "font-size:24px;color:#5A6476" }, total ? ` / ${total}명 제출` : "명 제출")));
   const rev = ctx.revealed;
   const T = def.type;
-  if ((T === "quiz" || T === "vote") && !rev && !ctx.peek) {
+  if ((T === "quiz" || T === "vote" || T === "fakevote") && !rev && !ctx.peek) {
     host.appendChild(el("p", { style: "font-size:22px;color:#5A6476" }, "선생님이 공개하면 결과가 나와요"));
     return;
   }
@@ -74,6 +74,17 @@ export function drawResults(host, id, docs, ctx) {
         host.appendChild(el("div", { class: "rowcard foot" }, el("b", {}, `${no}번 게시물`), el("span", {}, a.tech.map((i) => TECH[i]).join(" · ")), el("span", { class: hit ? "good" : "bad" }, `${hit}/${tries.length}명 맞힘`)));
       });
     }
+  } else if (T === "fakepost") {
+    host.appendChild(el("div", { class: "posts" }, ...docs.filter((d) => d.data).sort((a, b) => a.no - b.no).map((d) => fakeNode(d.no || d.id, d.data))));
+  } else if (T === "fakevote") {
+    const cnt = {}; docs.forEach((d) => { const p = d.data && d.data.pick; if (p) cnt[p] = (cnt[p] || 0) + 1; });
+    const tok = (host._tok = (host._tok || 0) + 1);
+    getDocs(respColAt(SESSION_ID, def.from)).then((qs) => {
+      if (host._tok !== tok) return;
+      const rows = qs.docs.map((x) => x.data()).filter((r) => r.data).map((r) => ({ r, n: cnt[String(r.no)] || 0 })).sort((a, b) => b.n - a.n || a.r.no - b.r.no);
+      const medal = (i) => ["🥇", "🥈", "🥉"][i] || "";
+      host.appendChild(el("div", { class: "posts" }, ...rows.map(({ r, n }, i) => fakeNode(r.no, r.data, el("b", { style: "margin-left:auto;font-size:20px" }, `${n ? medal(i) : ""} ${n}표`)))));
+    });
   } else if (T === "link") {
     host.appendChild(el("div", { class: "gallery" }, ...linkGallery(docs)));
   } else if (T === "image") {

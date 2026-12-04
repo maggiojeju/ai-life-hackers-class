@@ -130,7 +130,7 @@ function drawCenter() {
     const closed = !!(S.sess.closed || {})[id], rev = !!(S.sess.reveal || {})[id], ph = (S.sess.phase || {})[id] || "make";
     a.append(el("b", {}, `활동: ${def.title}`),
       el("button", { class: "btn " + (closed ? "" : "on"), onclick: () => sessSet({ closed: { [id]: closed ? deleteField() : true } }) }, closed ? "다시 열기" : "제출 마감하기"),
-      ["quiz", "vote", "search", "hunt", "makequiz"].includes(def.type) ? el("button", { class: "btn " + (rev ? "on" : ""), onclick: () => toggleReveal(id, !rev) }, rev ? "정답 숨기기" : "정답·결과 공개") : null);
+      ["quiz", "vote", "search", "hunt", "makequiz", "fakevote"].includes(def.type) ? el("button", { class: "btn " + (rev ? "on" : ""), onclick: () => toggleReveal(id, !rev) }, rev ? "정답 숨기기" : "정답·결과 공개") : null);
     if (def.type === "makequiz") a.append(...[["make", "1. 문제 내기"], ["solve", "2. 친구 문제 풀기"], ["done", "3. 끝"]].map(([k, t]) => el("button", { class: "btn " + (ph === k ? "on" : ""), onclick: () => sessSet({ phase: { [id]: k } }) }, t)));
     if (def.type === "makequiz" || def.type === "hunt") a.append(el("button", { class: "btn", onclick: () => doAssign(id) }, S.assign && S.assign.map ? "다시 배정" : "무작위 배정"));
   }

@@ -35,15 +35,16 @@
   "x4-deploy",
   "x4-share",
   "x5-tpl",
-  "x5-save",
-  "flow",
   "x5-share",
   "review",
-  "debug",
-  "redeploy",
+  "fixlist",
   "pitch",
   "pitch-nlm",
   "postsurvey",
+  "face-real",
+  "fake-why",
+  "fake-post",
+  "fake-vote",
   "kahoot",
   "awards",
   "end"
@@ -58,12 +59,12 @@
    "start": "api-what"
   },
   "s2": {
-   "description": "3교시 · 저장하기, DB와 Apps Script (약 45분): DB·저장의 힘·DB 종류·웹호스팅·Apps Script 12분, 퀴즈 4분, 실습 4 상담 예약 앱 25분",
-   "start": "db-flow"
+   "description": "3교시 · 앱 고치기·리뷰·발표 (약 45분): 프롬프트 틀로 앱 고치기 10분, 제출, 친구 앱 리뷰, 리뷰 보고 고칠 점 적기, 발표 자료(리뷰 반영 포함)·발표, 시간 되면 사후 설문",
+   "start": "x5-tpl"
   },
   "s3": {
-   "description": "4교시 · 완성·리뷰·발표 (약 45분, 빠듯함): 실습 5 업그레이드 25분, 활동 2 데이터 흐름 7분, 제출·리뷰 10분, 디버깅·새 버전 배포 10분, 발표, 사후 설문 5분, 카훗 12분, 성실상",
-   "start": "x5-tpl"
+   "description": "4교시 · 인공지능 윤리 (약 45분): (못 했으면) 사후 설문, Which Face Is Real 체험, 생성형 AI와 가짜뉴스, 역대급 가짜뉴스 대회(사례 올리기·투표), 카훗, 시상식",
+   "start": "postsurvey"
   }
  }
 }

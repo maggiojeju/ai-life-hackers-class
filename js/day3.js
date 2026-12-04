@@ -332,12 +332,22 @@ export const ACT3 = {
     type: "copy", title: "마지막 디버깅 · 리뷰 반영 프롬프트", text: P_DEBUG
   },
   "redeploy": { type: "vote", title: "Apps Script 새 버전 배포 해 봤나요?", q: "코드를 고치고 '배포 관리 → 새 버전'으로 다시 배포했더니…", opts: ["주소 그대로, 고친 게 반영됐다", "반영이 안 됐다", "Apps Script를 안 썼다"] },
-  "pitch": { type: "pitch", title: "발표 자료 만들기", flowFrom: "flow", linkFrom: "x5-share" },
+  "pitch": { type: "pitch", title: "발표 자료 만들기 (리뷰 반영 포함)", flowFrom: "flow", linkFrom: "x5-share", fixFrom: "fixlist" },
   "pitch-nlm": {
     type: "image", title: "(선택) NotebookLM 인포그래픽 올리기", label: "NotebookLM에서 다운로드한 인포그래픽 이미지",
     gallery: true, galleryTitle: "친구들의 발표 인포그래픽 (누르면 크게)"
   },
   "postsurvey": { type: "extsurvey", title: "사후 설문", word: "사후 설문", url: "https://newsac.kosac.re.kr/public/survey" },
+  "fixlist": {
+    type: "form", title: "리뷰 보고 고칠 점 적기", wall: true, fields: [
+      { id: "got", q: "① 친구 리뷰 중 고칠 만한 것", ph: "예: 글씨가 작다, 버튼이 어디 있는지 모르겠다" },
+      { id: "fix", q: "② 그래서 고친 것 (또는 고칠 것)", ph: "예: 메뉴 글씨를 키우고 버튼 색을 바꿨다" },
+      { id: "done", q: "③ 지금 상태", kind: "radio", opts: ["고쳤다", "고치는 중", "다음에 고칠 것"] }
+    ]
+  },
+  "face-real": { type: "links", title: "어느 얼굴이 진짜일까?", links: [["Which Face Is Real 열기", "https://www.whichfaceisreal.com"]] },
+  "fake-post": { type: "fakepost", title: "역대급 생성형 AI 가짜뉴스 대회 · 사례 올리기" },
+  "fake-vote": { type: "fakevote", title: "역대급 가짜뉴스 투표", from: "fake-post" },
   "kahoot": { type: "links", title: "카훗", links: [["kahoot.it 열기", "https://kahoot.it"]] },
   "awards": { type: "awards", title: "시상식" }
 };

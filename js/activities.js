@@ -1,6 +1,7 @@
 // 학생 화면의 활동 패널. 슬라이드마다 ACT 정의에 맞는 입력 화면을 그립니다.
 import { el, toast, safeUrl, resizeImage, copyText, isCorrect, hash, nameOnlyKey } from "./ui.js";
 import { ACT, ALL_ACTS, NO_RESP, TECH, DATACARDS } from "./deck.js";
+import { SESSION_ID } from "./config.js";
 import { db, doc, getDoc, getDocs, setDoc, onSnapshot, serverTimestamp, respRef, respCol, respColAt, secretRef, assignRef } from "./fb.js";
 
 const R = {};
@@ -417,6 +418,77 @@ R.hunt = (body, ctx) => {
   return () => unsub();
 };
 
+
+// ---------- 역대급 가짜뉴스 대회: 사례 올리기 / 투표 ----------
+export function fakeNode(no, d, extra) {
+  const u = safeUrl(d.url);
+  return el("div", { class: "post fake" },
+    el("div", { class: "post-top" }, el("span", { class: "avatar" }, "🚨"), el("b", {}, `${no}번이 찾은 사례`), extra || null),
+    el("h4", {}, d.title || ""),
+    d.what ? el("p", { class: "pbody" }, "📰 " + d.what) : null,
+    d.harm ? el("p", { class: "pbody" }, "⚠️ " + d.harm) : null,
+    u ? el("a", { class: "src", href: u, target: "_blank", rel: "noopener noreferrer" }, "출처 열기 ↗") : null);
+}
+R.fakepost = (body, ctx, def) => {
+  let unsub = () => {};
+  loadMine(ctx).then((mine) => {
+    const d = (mine && mine.data) || {}; const dis = !ctx.open();
+    const title = el("input", { type: "text", maxlength: 60, disabled: dis, placeholder: "제목 (예: 가짜 폭발 사진에 주식시장이 출렁)" }); title.value = d.title || "";
+    const what = el("textarea", { rows: 3, maxlength: 250, disabled: dis, placeholder: "어떤 가짜뉴스였나요? 생성형 AI가 어떻게 쓰였나요?" }); what.value = d.what || "";
+    const harm = el("textarea", { rows: 2, maxlength: 200, disabled: dis, placeholder: "어떤 문제가 생겼나요? 왜 '역대급'인가요?" }); harm.value = d.harm || "";
+    const url = el("input", { type: "url", maxlength: 600, disabled: dis, placeholder: "출처 기사 링크 (있으면)" }); url.value = d.url || "";
+    body.append(
+      el("p", { class: "warn" }, "실제로 있었던 사례를 찾아 올려요. 새 가짜뉴스를 만들지 않아요 · 친구·선생님 이름과 사진은 절대 올리지 않아요"),
+      el("div", { class: "item" }, el("p", { class: "q" }, "1. 제목"), title),
+      el("div", { class: "item" }, el("p", { class: "q" }, "2. 무슨 일이었나요?"), what),
+      el("div", { class: "item" }, el("p", { class: "q" }, "3. 왜 문제였나요?"), harm),
+      el("div", { class: "item" }, el("p", { class: "q" }, "4. 출처 링크 (선택)"), url));
+    body.appendChild(footer(ctx, "사례 올리기", async () => {
+      if (!title.value.trim() || !what.value.trim()) { toast("제목과 내용을 적어 주세요"); return false; }
+      const raw = url.value.trim(); const u = safeUrl(raw);
+      if (raw && !u) { toast("링크는 https://로 시작해야 해요"); return false; }
+      const data = { title: title.value.trim(), what: what.value.trim(), harm: harm.value.trim() }; if (u) data.url = u;
+      await save(ctx, data);
+    }, !!mine));
+    const g = el("div", { class: "posts fakes" });
+    body.append(el("p", { class: "q" }, "친구들이 올린 사례"), g);
+    unsub = onSnapshot(respCol(ctx.id), (qs) => {
+      g.innerHTML = "";
+      qs.docs.map((x) => x.data()).filter((r) => r.data).sort((a, b) => a.no - b.no).forEach((r) => g.appendChild(fakeNode(r.no, r.data)));
+    });
+  });
+  return () => unsub();
+};
+R.fakevote = (body, ctx, def) => {
+  let unsub = () => {};
+  loadMine(ctx).then((mine) => {
+    let pick = mine && mine.data && mine.data.pick ? String(mine.data.pick) : null;
+    let rows = [];
+    const st = el("p", { class: "muted" });
+    const g = el("div", { class: "posts fakes" });
+    body.append(st, g);
+    const draw = () => {
+      st.textContent = pick ? `${pick}번 사례에 투표했어요 ✓ (바꿀 수 있어요)` : "가장 '역대급'인 사례 하나에 투표해요. 내 사례에는 못 해요";
+      g.innerHTML = "";
+      if (!rows.length) { g.appendChild(el("p", { class: "muted" }, "아직 올라온 사례가 없어요.")); return; }
+      rows.forEach((r) => {
+        const no = String(r.no), me = no === String(ctx.no);
+        const b = el("button", { class: "btn " + (pick === no ? "on" : "primary"), disabled: me || !ctx.open() }, me ? "내 사례" : pick === no ? "✓ 내 투표" : "🏆 역대급!");
+        b.onclick = async () => {
+          b.disabled = true;
+          try { await save(ctx, { pick: no }); pick = no; toast("투표 완료!"); } catch (e) { toast(errMsg(e)); }
+          draw();
+        };
+        g.appendChild(fakeNode(no, r.data, el("span", { style: "margin-left:auto" }, b)));
+      });
+    };
+    unsub = onSnapshot(respColAt(SESSION_ID, def.from), (qs) => {
+      rows = qs.docs.map((x) => x.data()).filter((r) => r.data).sort((a, b) => a.no - b.no);
+      draw();
+    });
+  });
+  return () => unsub();
+};
 // ---------- 링크 제출 ----------
 R.link = (body, ctx, def) => {
   let unsub = () => {};
@@ -957,13 +1029,15 @@ function pitchPrompt(d) {
 R.pitch = (body, ctx, def) => {
   const wait = el("p", { class: "muted" }, "불러오는 중…");
   body.appendChild(wait);
-  Promise.all([loadMine(ctx), def.flowFrom ? getDoc(respRef(def.flowFrom, ctx.no)).then((s) => (s.exists() ? s.data() : null)).catch(() => null) : null,
-    def.linkFrom ? getDoc(respRef(def.linkFrom, ctx.no)).then((s) => (s.exists() ? s.data() : null)).catch(() => null) : null]).then(([mine, flow, link]) => {
+  const one = (a) => a ? getDoc(respRef(a, ctx.no)).then((s) => (s.exists() ? s.data() : null)).catch(() => null) : null;
+  Promise.all([loadMine(ctx), one(def.flowFrom), one(def.linkFrom), one(def.fixFrom)]).then(([mine, flow, link, fix]) => {
     wait.remove();
     const d = Object.assign({}, (mine && mine.data) || {});
     const fd = (flow && flow.data) || {};
     if (!d.flow && (fd.input || fd.ext || fd.save)) d.flow = [fd.input, fd.ext, fd.save, fd.use].filter(Boolean).join(" → ");
     if (!d.url && link && link.data && safeUrl(link.data.url)) d.url = link.data.url;
+    const xd = (fix && fix.data) || {};
+    if (!d.review && (xd.got || xd.fix)) d.review = [xd.got && `리뷰: ${xd.got}`, xd.fix && `고친 점: ${xd.fix}`].filter(Boolean).join(" → ");
     const prev = el("div", { class: "pwrap" });
     const paint = () => { prev.innerHTML = ""; prev.appendChild(pitchCard(ctx.no, d)); };
     const inputs = PITCH_F.map(([k, q, ph, long]) => {
@@ -971,7 +1045,7 @@ R.pitch = (body, ctx, def) => {
       i.value = d[k] || ""; i.oninput = () => { d[k] = i.value; paint(); };
       return el("div", { class: "item" }, el("p", { class: "q" }, q), i);
     });
-    const url = el("input", { type: "url", maxlength: 600, disabled: !ctx.open(), placeholder: "웹앱 링크 (실습 5에 낸 링크가 있으면 자동으로 들어가요)" });
+    const url = el("input", { type: "url", maxlength: 600, disabled: !ctx.open(), placeholder: "웹앱 링크 (제출한 링크가 있으면 자동으로 들어가요)" });
     url.value = d.url || ""; url.oninput = () => { d.url = url.value.trim(); paint(); };
     paint();
     body.append(el("p", { class: "q" }, "👀 내 발표 슬라이드 미리보기 (칸을 고치면 바로 바뀌어요)"), prev, ...inputs, el("div", { class: "item" }, el("p", { class: "q" }, "웹앱 링크 (선택)"), url));
