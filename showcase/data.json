@@ -1,0 +1,511 @@
+{
+ "apps": [
+  {
+   "g": "d2",
+   "no": 1,
+   "name": "잡학 지옥",
+   "desc": "쉬는 시간에 즐기는 잡학 퀴즈와 미니게임",
+   "data": "없음 (화면 안에서만 동작)",
+   "url": "https://gemini.google.com/share/d/105mlKS_73YxOEfcAJPePZ5-tN1Tu87Fh?usp=sharing",
+   "status": "",
+   "thumb": "showcase/apps/d2_1.jpg"
+  },
+  {
+   "g": "d2",
+   "no": 2,
+   "name": "지금이",
+   "desc": "교시별 남은 시간과 준비물을 알려 주는 앱",
+   "data": "없음 (화면 안에서만 동작)",
+   "url": "https://gemini.google.com/share/d/1MsKIDZ1YdeFw3i6UWiDS_ssOXQYwht1k?usp=sharing",
+   "status": "",
+   "thumb": "showcase/apps/d2_2.jpg"
+  },
+  {
+   "g": "d2",
+   "no": 3,
+   "name": "진로 찾기",
+   "desc": "익명으로 진로 고민을 나누는 커뮤니티 앱",
+   "data": "없음 (화면 안에서만 동작)",
+   "url": "https://gemini.google.com/share/d/1OAzRle34inXT_zNmJBapyrtWPmME4EHk?usp=sharing",
+   "status": "",
+   "thumb": "showcase/apps/d2_3.jpg"
+  },
+  {
+   "g": "d2",
+   "no": 7,
+   "name": "앱 이름 미확인",
+   "desc": "자신이 갔던 음식집을 별점으로 평가하는 앱을 만든다",
+   "data": "없음 (화면 안에서만 동작)",
+   "url": "",
+   "status": "열리지 않음 (학생 컴퓨터의 파일 경로)",
+   "thumb": ""
+  },
+  {
+   "g": "d2",
+   "no": 8,
+   "name": "앱 이름 미확인",
+   "desc": "물건 이름을 입력하면 어디에 분리배출을 하는지 알려주는 웹앱",
+   "data": "없음 (화면 안에서만 동작)",
+   "url": "",
+   "status": "열리지 않음 (학생이 공유 권한을 열어야 함)",
+   "thumb": ""
+  },
+  {
+   "g": "d2",
+   "no": 9,
+   "name": "빛의 삼원색(RGB) 색 혼합 실험실",
+   "desc": "RGB 값을 섞어 색을 만들어 보는 실험 앱",
+   "data": "없음 (화면 안에서만 동작)",
+   "url": "https://share.gemini.google/eS2D7VK0EjEj",
+   "status": "",
+   "thumb": "showcase/apps/d2_9.jpg"
+  },
+  {
+   "g": "d2",
+   "no": 10,
+   "name": "앱 이름 미확인",
+   "desc": "시간표와 급식표를 둘다 보여주는 웹앱",
+   "data": "없음 (화면 안에서만 동작)",
+   "url": "",
+   "status": "열리지 않음 (학생이 공유 권한을 열어야 함)",
+   "thumb": ""
+  },
+  {
+   "g": "d2",
+   "no": 11,
+   "name": "숨은 맛ZIP",
+   "desc": "광고 없는 동네 숨은 맛집을 소개하는 지도 앱",
+   "data": "없음 (화면 안에서만 동작)",
+   "url": "https://gemini.google.com/share/d/12bG29ajMij1cgvbSOUOCwfF5Oy0h_moW?usp=sharing",
+   "status": "",
+   "thumb": "showcase/apps/d2_11.jpg"
+  },
+  {
+   "g": "d2",
+   "no": 13,
+   "name": "매칭플리",
+   "desc": "익명 취향 일치율로 음악 플레이리스트를 추천받는 앱",
+   "data": "없음 (화면 안에서만 동작)",
+   "url": "https://gemini.google.com/share/d/1-rfwPArgKQBDB-sWVY1gWVMl-F6qgtmo?usp=sharing",
+   "status": "",
+   "thumb": "showcase/apps/d2_13.jpg"
+  },
+  {
+   "g": "d2",
+   "no": 15,
+   "name": "앱 이름 미확인",
+   "desc": "상식 퀴즈",
+   "data": "없음 (화면 안에서만 동작)",
+   "url": "",
+   "status": "열리지 않음 (학생이 공유 권한을 열어야 함)",
+   "thumb": ""
+  },
+  {
+   "g": "d2",
+   "no": 17,
+   "name": "What's your...",
+   "desc": "질문을 올리면 친구들이 예/아니오로 답하는 취향 설문 앱",
+   "data": "없음 (화면 안에서만 동작)",
+   "url": "https://gemini.google.com/share/d/16kFkcgmVR7n3t9MCGdwzymQbKYTe4nOa?usp=sharing",
+   "status": "",
+   "thumb": "showcase/apps/d2_17.jpg"
+  },
+  {
+   "g": "d2",
+   "no": 18,
+   "name": "앱 이름 미확인",
+   "desc": "Drive 접근 권한 필요",
+   "data": "없음 (화면 안에서만 동작)",
+   "url": "",
+   "status": "열리지 않음 (학생이 공유 권한을 열어야 함)",
+   "thumb": ""
+  },
+  {
+   "g": "d2",
+   "no": 22,
+   "name": "pathon",
+   "desc": "막힌 길 대신 실제 보행로와 출입구를 안내하는 지도 앱",
+   "data": "없음 (화면 안에서만 동작)",
+   "url": "https://gemini.google.com/share/d/1HpU_9_9OF4C2_WMbPAFQW1fylgVHD118?usp=sharing",
+   "status": "",
+   "thumb": "showcase/apps/d2_22.jpg"
+  },
+  {
+   "g": "d2",
+   "no": 25,
+   "name": "오늘의 할 일 체크체크",
+   "desc": "챙길 것과 할 일을 체크하고 저녁 9시에 알려 주는 앱",
+   "data": "없음 (화면 안에서만 동작)",
+   "url": "https://gemini.google.com/share/d/1FCXZ7Xj0HPX-g32D9M-rwLnX48vsM2Zp?usp=sharing",
+   "status": "",
+   "thumb": "showcase/apps/d2_25.jpg"
+  },
+  {
+   "g": "d2",
+   "no": 26,
+   "name": "추천왕",
+   "desc": "저녁 시간에 웹툰·드라마·영화·게임·취미를 추천해 주는 앱",
+   "data": "없음 (화면 안에서만 동작)",
+   "url": "https://gemini.google.com/share/d/1BJANLrZR1dyB52TBUBS1BPWDHBHpURyi?usp=sharing",
+   "status": "",
+   "thumb": "showcase/apps/d2_26.jpg"
+  },
+  {
+   "g": "d2",
+   "no": 27,
+   "name": "앱 이름 미확인",
+   "desc": "버스가 어느 위치에 있는지 표시해주는 웹앱",
+   "data": "없음 (화면 안에서만 동작)",
+   "url": "",
+   "status": "열리지 않음 (학생이 공유 권한을 열어야 함)",
+   "thumb": ""
+  },
+  {
+   "g": "d2",
+   "no": 28,
+   "name": "앱 이름 미확인",
+   "desc": "Drive 접근 권한 필요",
+   "data": "없음 (화면 안에서만 동작)",
+   "url": "",
+   "status": "열리지 않음 (학생이 공유 권한을 열어야 함)",
+   "thumb": ""
+  },
+  {
+   "g": "d3a",
+   "no": 3,
+   "name": "운동장 사용시간 예약",
+   "desc": "날짜·교시를 골라 운동장 사용을 예약하고 확인·취소하는 앱",
+   "data": "Google 시트(데이터베이스)에 예약 저장·조회 (Apps Script)",
+   "url": "https://script.google.com/macros/s/AKfycbywTQTWHLrbBwgNGez07O_VIwCD1OwU-TOB_xGmwnnVcwVk-ZBSmIF8_tePwXmallBnlQ/exec",
+   "status": "",
+   "thumb": "showcase/apps/d3a_3.jpg"
+  },
+  {
+   "g": "d3a",
+   "no": 6,
+   "name": "성형외과 별 리뷰모음",
+   "desc": "병원별 후기를 올리고 모아 보는 리뷰 게시판 앱",
+   "data": "Google 시트(데이터베이스)에 예약 저장·조회 (Apps Script)",
+   "url": "https://script.google.com/macros/s/AKfycbz_LhBMbLeXcV1sO0b7vxOBwgh72fbfgfw-IJx2sMn9z5xDbw3qoN8rDWusPbcB1XnvXQ/exec",
+   "status": "",
+   "thumb": "showcase/apps/d3a_6.jpg"
+  },
+  {
+   "g": "d3a",
+   "no": 7,
+   "name": "케로로 진로상담 예약소",
+   "desc": "캐릭터 테마로 꾸민 진로상담 예약·확인·취소 앱",
+   "data": "Google 시트(데이터베이스)에 예약 저장·조회 (Apps Script)",
+   "url": "https://script.google.com/macros/s/AKfycby_anPc7X7V5znykR91fbGO0viWnJ2qe4PN3T1iZBc9uY4nEFT3kqzFrsjVwaoiyrB1mA/exec",
+   "status": "",
+   "thumb": "showcase/apps/d3a_7.jpg"
+  },
+  {
+   "g": "d3a",
+   "no": 9,
+   "name": "진로상담 예약",
+   "desc": "이름 대신 별명으로 상담 시간과 주제를 예약하는 앱",
+   "data": "Google 시트(데이터베이스)에 예약 저장·조회 (Apps Script)",
+   "url": "https://script.google.com/macros/s/AKfycbxbJw__a0CUWhQ6RzJwBpxAU1gY2SwtIT-2YtfLrE1li96xXOwzYvKWGz045RigfyoJ/exec",
+   "status": "",
+   "thumb": "showcase/apps/d3a_9.jpg"
+  },
+  {
+   "g": "d3a",
+   "no": 10,
+   "name": "진로상담 예약",
+   "desc": "날짜별 예약 가능 시간을 보여 주고 예약·취소하는 앱",
+   "data": "Google 시트(데이터베이스)에 예약 저장·조회 (Apps Script)",
+   "url": "https://script.google.com/macros/s/AKfycbw6UsRrmPIOlZG9NJ_4v9s3nMS0t0bIOmeqngF9gPt5fMvTLhJc5BdvteV7XHgEPlJ-/exec",
+   "status": "",
+   "thumb": "showcase/apps/d3a_10.jpg"
+  },
+  {
+   "g": "d3a",
+   "no": 11,
+   "name": "진로상담·운동장 예약",
+   "desc": "진로상담과 운동장 사용 시간을 함께 예약하는 앱",
+   "data": "Google 시트(데이터베이스)에 예약 저장·조회 (Apps Script)",
+   "url": "https://script.google.com/macros/s/AKfycbwesggm0K2trRl3l9KNH22udZLEYAsGLmFCQIayRMYBRahCJfu2bmZLR-hbodBTFR4/exec",
+   "status": "",
+   "thumb": "showcase/apps/d3a_11.jpg"
+  },
+  {
+   "g": "d3a",
+   "no": 13,
+   "name": "체육관 예약 시스템",
+   "desc": "날짜·시간을 골라 체육관 사용을 예약하는 앱",
+   "data": "Google 시트(데이터베이스)에 예약 저장·조회 (Apps Script)",
+   "url": "https://script.google.com/macros/s/AKfycbyZ7Yh_uJ8fBC_TB30GYrLr6SXGxS24oNoipWwpT5kgbHzUR9sG4Uar3hj4ibKfNMM/exec",
+   "status": "",
+   "thumb": "showcase/apps/d3a_13.jpg"
+  },
+  {
+   "g": "d3a",
+   "no": 16,
+   "name": "체육관 사용 예약",
+   "desc": "개인정보 없이 별명으로 체육관 사용을 예약하는 앱",
+   "data": "Google 시트(데이터베이스)에 예약 저장·조회 (Apps Script)",
+   "url": "https://script.google.com/macros/s/AKfycbwOJj0pt0cIwUfmMIcV8TRPiwZikHst_j4EjWBtDqYscNQOGGpa8HpJyL1NRUA_Mxaw/exec",
+   "status": "",
+   "thumb": "showcase/apps/d3a_16.jpg"
+  },
+  {
+   "g": "d3a",
+   "no": 17,
+   "name": "우리 학교 영화관",
+   "desc": "영화와 시간을 골라 학교 영화 상영을 예매하는 앱(최대 10명)",
+   "data": "Google 시트(데이터베이스)에 예약 저장·조회 (Apps Script)",
+   "url": "https://script.google.com/macros/s/AKfycbw7clXyfahXjgsHJO4GpATG1No7w3j14YI-a-nHqBvspx990l2wC7jl4_6dK0Zer0Q/exec",
+   "status": "",
+   "thumb": "showcase/apps/d3a_17.jpg"
+  },
+  {
+   "g": "d3a",
+   "no": 18,
+   "name": "진로상담 예약하기",
+   "desc": "별명으로 상담 시간을 신청하고 마스코트를 꾸밀 수 있는 앱",
+   "data": "Google 시트(데이터베이스)에 예약 저장·조회 (Apps Script)",
+   "url": "https://script.google.com/macros/s/AKfycbw_xJO3X5WPArK8mIdGIFeOFlXCSLu4mP-FZUxkrYsZlmm_cY0h0PfOBcysUB4e0O7p/exec",
+   "status": "",
+   "thumb": "showcase/apps/d3a_18.jpg"
+  },
+  {
+   "g": "d3a",
+   "no": 20,
+   "name": "컴퓨터실 사용 예약",
+   "desc": "날짜·시간별 컴퓨터실 사용을 예약하고 확인·취소하는 앱",
+   "data": "Google 시트(데이터베이스)에 예약 저장·조회 (Apps Script)",
+   "url": "https://script.google.com/macros/s/AKfycbzv1TT10pSQBfK4BxO8emv1WkJ8OMdSjpjHpVXfz0WrhCru87V0Kmcf-Gjsg5PoDFe-/exec",
+   "status": "",
+   "thumb": "showcase/apps/d3a_20.jpg"
+  },
+  {
+   "g": "d3a",
+   "no": 22,
+   "name": "루피의 진로상담 예약소",
+   "desc": "캐릭터 테마로 꾸민 진로상담 예약·확인·취소 앱",
+   "data": "Google 시트(데이터베이스)에 예약 저장·조회 (Apps Script)",
+   "url": "https://script.google.com/macros/s/AKfycbzm2LyTtFmQ05J6Kh2chcV9u09f-hYQdO3qSUcskfe5gCBUkl2o6Bfxq7mgFIo_nRt9/exec",
+   "status": "",
+   "thumb": "showcase/apps/d3a_22.jpg"
+  },
+  {
+   "g": "d3w",
+   "no": 1,
+   "name": "오늘 뭐 챙기지?",
+   "desc": "기상청 예보로 제주시·서귀포시 날씨와 준비물을 알려 주는 앱",
+   "data": "기상청 단기예보 API",
+   "url": "https://gemini.google.com/share/d/1n17STgR-YTlShBzfA7-Xn3N1eFUoWGii?usp=sharing",
+   "status": "",
+   "thumb": "showcase/apps/d3w_1.jpg"
+  },
+  {
+   "g": "d3w",
+   "no": 3,
+   "name": "오늘 뭐 챙기지? - 스마트 날씨 준비물 알림",
+   "desc": "기상청 예보로 오늘 날씨와 준비물을 알려 주는 앱 (코드도 함께 제출)",
+   "data": "기상청 단기예보 API",
+   "url": "",
+   "status": "링크는 있으나 화면이 뜨지 않음",
+   "thumb": ""
+  },
+  {
+   "g": "d3w",
+   "no": 4,
+   "name": "오늘 뭐 챙기지? (날씨 준비물)",
+   "desc": "기상청 단기예보로 오늘 날씨와 준비물을 알려 주는 앱 (실습 2 과제)",
+   "data": "기상청 단기예보 API",
+   "url": "",
+   "status": "열리지 않음 (학생이 공유 권한을 열어야 함)",
+   "thumb": ""
+  },
+  {
+   "g": "d3w",
+   "no": 6,
+   "name": "오늘 뭐 챙기지?",
+   "desc": "기상청 단기예보로 오늘 날씨와 준비물을 알려 주는 앱 (HTML 코드로 제출)",
+   "data": "기상청 단기예보 API",
+   "url": "",
+   "status": "링크 없음 (HTML 코드로 제출)",
+   "thumb": ""
+  },
+  {
+   "g": "d3w",
+   "no": 7,
+   "name": "오늘 뭐 챙기지? - 제주 아침 날씨 준비물 알림",
+   "desc": "기상청 단기예보로 오늘 날씨와 준비물을 알려 주는 앱 (HTML 코드로 제출)",
+   "data": "기상청 단기예보 API",
+   "url": "",
+   "status": "링크 없음 (HTML 코드로 제출)",
+   "thumb": ""
+  },
+  {
+   "g": "d3w",
+   "no": 10,
+   "name": "오늘 뭐 챙기지? (날씨 준비물)",
+   "desc": "기상청 단기예보로 오늘 날씨와 준비물을 알려 주는 앱 (실습 2 과제)",
+   "data": "기상청 단기예보 API",
+   "url": "",
+   "status": "열리지 않음 (학생이 공유 권한을 열어야 함)",
+   "thumb": ""
+  },
+  {
+   "g": "d3w",
+   "no": 11,
+   "name": "오늘 뭐 챙기지?",
+   "desc": "제주시·서귀포시 시간대별 날씨와 필수 준비물을 알려 주는 앱",
+   "data": "기상청 단기예보 API",
+   "url": "https://gemini.google.com/share/d/1Pb29b2cgAYZLVL1-v9kIG3LQEd0N2GDO?usp=sharing",
+   "status": "",
+   "thumb": "showcase/apps/d3w_11.jpg"
+  },
+  {
+   "g": "d3w",
+   "no": 13,
+   "name": "오늘 뭐 챙기지?",
+   "desc": "오늘 기온·강수확률·풍속과 꼭 챙길 것을 알려 주는 앱",
+   "data": "기상청 단기예보 API",
+   "url": "https://gemini.google.com/share/d/122m3brSRYd_9o4ZZYTg_QohUxkDh4BXN?usp=sharing",
+   "status": "",
+   "thumb": "showcase/apps/d3w_13.jpg"
+  },
+  {
+   "g": "d3w",
+   "no": 15,
+   "name": "오늘 뭐 챙기지? (날씨 준비물)",
+   "desc": "기상청 단기예보로 오늘 날씨와 준비물을 알려 주는 앱 (실습 2 과제)",
+   "data": "기상청 단기예보 API",
+   "url": "",
+   "status": "열리지 않음 (학생이 공유 권한을 열어야 함)",
+   "thumb": ""
+  },
+  {
+   "g": "d3w",
+   "no": 17,
+   "name": "우리 학교 오늘",
+   "desc": "NEIS 급식·시간표를 보여 주고 알레르기 식품을 경고하는 앱",
+   "data": "NEIS 교육정보 API (급식·시간표)",
+   "url": "https://gemini.google.com/share/d/1TcKNX6468GROJmVa9Iwg6Te10i6e9eBA?usp=sharing",
+   "status": "",
+   "thumb": "showcase/apps/d3w_17.jpg"
+  },
+  {
+   "g": "d3w",
+   "no": 18,
+   "name": "오늘 뭐 챙기지? (날씨 준비물)",
+   "desc": "기상청 단기예보로 오늘 날씨와 준비물을 알려 주는 앱 (실습 2 과제)",
+   "data": "기상청 단기예보 API",
+   "url": "",
+   "status": "열리지 않음 (학생이 공유 권한을 열어야 함)",
+   "thumb": ""
+  },
+  {
+   "g": "d3w",
+   "no": 22,
+   "name": "오늘 뭐 챙기지? (루피의 아침 브리핑)",
+   "desc": "캐릭터가 오늘 날씨와 준비물을 브리핑해 주는 앱",
+   "data": "기상청 단기예보 API",
+   "url": "https://gemini.google.com/share/d/19qEA_mFnCosJ6oBS_fWepPSruH3eQB6R?usp=sharing",
+   "status": "",
+   "thumb": "showcase/apps/d3w_22.jpg"
+  },
+  {
+   "g": "d3w",
+   "no": 25,
+   "name": "오늘 뭐 챙기지?",
+   "desc": "오늘 최저·최고 기온과 시간대별 강수확률, 준비물을 알려 주는 앱",
+   "data": "기상청 단기예보 API",
+   "url": "https://gemini.google.com/share/d/1E59MINHSv9RIKeDtcSGoiWzfydCBZe60?usp=sharing",
+   "status": "",
+   "thumb": "showcase/apps/d3w_25.jpg"
+  }
+ ],
+ "info": [
+  {
+   "no": 1,
+   "title": "우리 반이 가고 싶은 고등학교는?",
+   "img": "showcase/info/1.jpg"
+  },
+  {
+   "no": 3,
+   "title": "우리 반 크리스마스 선물, 압도적 1위는 '현금'",
+   "img": "showcase/info/3.jpg"
+  },
+  {
+   "no": 4,
+   "title": "남극 펭귄들의 행동 유형 및 역할 선택 설문조사",
+   "img": "showcase/info/4.jpg"
+  },
+  {
+   "no": 6,
+   "title": "꿈끼주간 반 부스 운영 설문조사",
+   "img": "showcase/info/6.jpg"
+  },
+  {
+   "no": 7,
+   "title": "밸런스게임: 코딱지 파고 우주까지 날리기",
+   "img": "showcase/info/7.jpg"
+  },
+  {
+   "no": 8,
+   "title": "이상형 밸런스",
+   "img": "showcase/info/8.jpg"
+  },
+  {
+   "no": 9,
+   "title": "취향 존중 설문조사 (민초·마라탕·붕어빵)",
+   "img": "showcase/info/9.jpg"
+  },
+  {
+   "no": 10,
+   "title": "우리 반 아이돌 취향",
+   "img": "showcase/info/10.jpg"
+  },
+  {
+   "no": 11,
+   "title": "중학생 운동 선호도 설문조사 결과",
+   "img": "showcase/info/11.jpg"
+  },
+  {
+   "no": 13,
+   "title": "MBTI 설문 결과",
+   "img": "showcase/info/13.jpg"
+  },
+  {
+   "no": 14,
+   "title": "그룹 음식 취향 설문 조사 결과",
+   "img": "showcase/info/14.jpg"
+  },
+  {
+   "no": 16,
+   "title": "우리 반 친구들은 어떤 취미를 즐길까?",
+   "img": "showcase/info/16.jpg"
+  },
+  {
+   "no": 17,
+   "title": "당신은 불닭 매니아이신가요?",
+   "img": "showcase/info/17.jpg"
+  },
+  {
+   "no": 22,
+   "title": "바삭한 시리얼과 '강 다먹' 탕수육",
+   "img": "showcase/info/22.jpg"
+  },
+  {
+   "no": 24,
+   "title": "황당 밸런스 게임 설문 결과",
+   "img": "showcase/info/24.jpg"
+  },
+  {
+   "no": 25,
+   "title": "우리 반 친구들이 가장 가고 싶어 하는 여행지는 '일본'",
+   "img": "showcase/info/25.jpg"
+  },
+  {
+   "no": 26,
+   "title": "공룡 크기 비교 및 가상 대결 인식 설문조사",
+   "img": "showcase/info/26.jpg"
+  }
+ ]
+}
